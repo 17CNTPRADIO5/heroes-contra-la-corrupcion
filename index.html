@@ -598,6 +598,7 @@ function choose(i){
 if(B.lock||!B.opts||!B.opts[i])return;B.lock=true;
 const o=B.opts[i],btns=[...document.querySelectorAll('.opt')];btns.forEach(b=>b.disabled=true);
 const nx=$('next');
+if(B.stage==='eval'){evalAnswer(o,btns,i);return}
 if(B.stage==='prop'){
 if(o.good){
 btns[i].classList.add('right');zap(false);
@@ -617,6 +618,28 @@ if(o.good){btns[i].classList.add('right');zap(true);S.pts+=50;B.me=Math.min(100,
 else{btns[i].classList.add('wrong');btns.forEach((b,k)=>B.opts[k].good&&b.classList.add('right'));anim($('meSvg').firstElementChild,'hurt');hurtSnd();B.me-=10;fbSet('b','Esa razón no se sostiene. La razón real:',B.prop.why)}
 }
 resolve()}
+function evalStart(){
+const is=cur(),xs=EXTRA[is.n]||[],ap=B.applied||[];
+const own=shuffle(is.t.map(t=>({txt:t[0],good:0,w:t[1]})));
+const other=shuffle(LV.flat().filter(x=>x!==is).flatMap(x=>x.t.map(t=>({txt:t[0],good:0,w:t[1]}))));
+const q=[];
+q.push({t:`¿Cuál es una medida real contra «${is.n}»?`,o:[{txt:xs[0],good:1,w:'Es una de las medidas reales que aparecen en «Para aprender más».'},own[0],other[0]]});
+q.push({t:`¿Cuál de estas también ataca «${is.n}»?`,o:[{txt:xs[1],good:1,w:'También es una medida real contra este mal.'},own[1]||other[2],other[1]]});
+const pick=ap.length?ap[Math.floor(Math.random()*ap.length)]:is.g[0][0],g=is.g.find(x=>x[0]===pick)||is.g[0];
+q.push({t:`¿Por qué funciona «${g[0]}»?`,o:[{txt:g[1].split(' Reto:')[0],good:1,w:g[1]},...shuffle(FALLACIES).slice(0,2).map(t=>({txt:t,good:0,w:'Esa razón no explica por qué funciona la medida.'}))]});
+B.eq=q;B.ei=0;B.es=0;evalRender()}
+function evalRender(){const q=B.eq[B.ei];B.stage='eval';render(q.t,`Evaluación sobre «${cur().n}» · pregunta ${B.ei+1} de 3. Aprueba con 2 respuestas correctas.`,shuffle(q.o))}
+function evalAnswer(o,btns,i){
+if(o.good){btns[i].classList.add('right');B.es++;S.pts+=50;tone(880,1320,.15,'triangle',.08);fbSet('g','¡Correcto!',o.w||'')}
+else{btns[i].classList.add('wrong');btns.forEach((b,k)=>B.opts[k].good&&b.classList.add('right'));hurtSnd();fbSet('b','No es la correcta.',(o.w?o.w+' ':'')+'La respuesta correcta está marcada en verde.')}
+save();stats();const nx=$('next');nx.classList.remove('hide');
+if(B.ei<B.eq.length-1){nx.textContent='Siguiente pregunta';nx.onclick=()=>{B.ei++;evalRender()}}
+else{const ok=B.es>=2;
+$('fb').insertAdjacentHTML('beforeend',`<b style="margin-top:12px">${ok?'¡Evaluación aprobada!':'Evaluación no aprobada'} ${B.es} de 3 respuestas correctas.</b>`+(ok?'':'Repasa las medidas y vuelve a intentarlo.'));
+if(!ok){nx.textContent='Repetir la evaluación';nx.onclick=evalStart}
+else if(B.k===B.list.length-1){nx.textContent='¡Victoria!';nx.onclick=win}
+else{nx.textContent='Siguiente problema';nx.onclick=()=>{B.k++;loadMon()}}}
+nx.focus({preventScroll:true})}
 function resolve(){
 later(bars,250);save();stats();
 const nx=$('next');nx.classList.remove('hide');
@@ -624,8 +647,8 @@ if(B.me<=0){nx.textContent='Ver resultado';nx.onclick=lose}
 else if(B.hp<=0){
 later(()=>anim($('monSvg').firstElementChild,'pop'),500);
 B.won.push(cur().n);if(!B.boss){S.seen=S.seen||[];if(!S.seen.includes(cur().n))S.seen.push(cur().n);$('fb').insertAdjacentHTML('beforeend',`<b style="margin-top:10px">Medidas que aplicaste contra «${esc(cur().n)}»:</b>`+(B.applied||[]).map(t=>'<br>• '+esc(t)).join(''));const xs=EXTRA[cur().n]||[];if(xs.length)$('fb').insertAdjacentHTML('beforeend',`<b style="margin-top:12px">Para aprender más, otras medidas reales contra «${esc(cur().n)}»:</b>`+xs.map(t=>'<br>➜ '+esc(t)).join(''))}
-if(B.boss||B.k===B.list.length-1){nx.textContent='¡Victoria!';nx.onclick=win}
-else{$('fb').insertAdjacentHTML('beforeend',`<b style="margin-top:12px">¡Eliminaste ${esc(cur().n)}!</b>`);nx.textContent='Siguiente problema';nx.onclick=()=>{B.k++;loadMon()}}
+if(B.boss){nx.textContent='¡Victoria!';nx.onclick=win}
+else{$('fb').insertAdjacentHTML('beforeend',`<b style="margin-top:12px">¡Eliminaste ${esc(cur().n)}! Ahora, una evaluación corta de 3 preguntas.</b>`);nx.textContent='Hacer la evaluación';nx.onclick=evalStart}
 }else{nx.textContent=B.boss?'Siguiente ataque':`Siguiente medida contra «${cur().n}» (${Math.min(3,(B.used.get(cur())||[]).length+1)} de 3)`;nx.onclick=()=>{if(B.boss){B.k=(B.k+1)%B.list.length;loadMon()}else round()}}
 nx.focus({preventScroll:true})}
 $('flee').onclick=map;
