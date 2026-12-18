@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Héroes contra la corrupción</title>
+<style>
+@font-face{font-family:Fredoka;font-weight:500;font-style:normal;font-display:swap;src:url(fredoka-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:Fredoka;font-weight:700;font-style:normal;font-display:swap;src:url(fredoka-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-weight:400;font-style:normal;font-display:swap;src:url(nunito-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-weight:700;font-style:normal;font-display:swap;src:url(nunito-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-weight:800;font-style:normal;font-display:swap;src:url(nunito-latin-800-normal.woff2) format('woff2')}
+:root{color-scheme:light dark;--bg:light-dark(#0e4a45,#08302c);--panel:light-dark(#fff6e6,#13403b);--ink:light-dark(#1d2321,#fff3dc);--sub:light-dark(#55605c,#b8cdc7);--coral:#ff6b4a;--sun:#ffd23f;--sky:#5cc8ff;--good:#2fbf71;--bad:#e5384f;--line:light-dark(#e6d8bf,#24564f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:#fff3dc;font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:44px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.btn{background:var(--coral);color:#fff;font-weight:800;padding:12px 22px;font-size:17px;box-shadow:0 5px 0 #b8432b}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #b8432b}
+.btn.alt{background:var(--sky);color:#0b2b3a;box-shadow:0 5px 0 #2f8fbd}
+.hide{display:none!important}
+#boot{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#0e4a45;color:#ffd23f;font:700 26px Fredoka,Nunito,sans-serif}
+#pz{display:none;position:fixed;inset:0;z-index:40;background:#0006;color:#fff;place-items:center;font:700 24px Fredoka,Nunito,sans-serif}
+body.paused #pz{display:grid}body.paused *{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="boot">Cargando Héroes contra la corrupción…</div><div id="pz">Pausa</div>
+<style>
+.wrap{max-width:1040px;margin:0 auto;padding:16px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:6px 0 14px}
+.logo{font-family:Fredoka;font-size:22px;font-weight:700;color:var(--sun)}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:#ffffff1f;border-radius:999px;padding:6px 14px;font-weight:800;font-size:14px}
+.screen{background:var(--panel);color:var(--ink);border-radius:26px;padding:clamp(16px,3vw,32px);box-shadow:0 10px 0 #0006}
+.note{font-size:13px;color:var(--sub)}
+</style>
+<div class="wrap">
+<header class="top"><div class="logo">Héroes contra la corrupción</div>
+<div class="stats"><span class="chip" id="sAge">12 años</span><span class="chip" id="sPts">0 puntos</span><span class="chip" id="sLib">0 de 20 países</span></div></header>
+
+<!-- INICIO -->
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
+.hero h1{font-size:clamp(34px,5vw,52px);color:var(--coral)}
+.hero p{max-width:60ch}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.sw{width:44px;height:44px;border-radius:50%;border:3px solid transparent;padding:0}
+.sw[aria-pressed=true]{border-color:var(--ink)}
+.ag{background:transparent;color:var(--ink);border:2px solid var(--line);padding:6px 14px;font-weight:800}
+.ag[aria-pressed=true]{background:var(--coral);border-color:var(--coral);color:#fff}
+label,.lb{font-weight:800;display:block;margin-top:10px}
+input[type=text]{width:100%;font:inherit;font-size:17px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink);margin:6px 0 4px}
+.stage0{background:linear-gradient(#5cc8ff,#bfe9ff 70%,#7fd18b 70%);border-radius:20px;display:grid;place-items:center;padding:20px;min-height:320px}
+.stage0 img{height:min(300px,60vw);width:auto;filter:drop-shadow(0 8px 6px #0004)}
+@media(max-width:720px){.hero{grid-template-columns:1fr}.stage0{min-height:240px;order:-1}}
+</style>
+<section class="screen" id="scrStart">
+<div class="hero">
+<div>
+<h1>Acaba con la corrupción en América Latina</h1>
+<p>Personajes creados con Google Flow. Tu héroe empieza con 12 años, enfrentando problemas de la escuela y la casa. Cada vez que libera dos países, <b>crece</b>: los problemas se vuelven más profundos y sus propuestas deben ser más analizadas. Su ataque también cambia: <b>golpe de karate</b> hasta los 14 años, <b>pistola láser</b> a los 17 y <b>ametralladora de rayos</b> desde los 21.</p>
+<label for="nm">Nombre de tu héroe</label>
+<input type="text" id="nm" maxlength="18" placeholder="Escribe tu nombre" autocomplete="off">
+<span class="lb">Empezar con la edad de</span><div class="pick" id="pkAge"></div>
+<button class="btn" id="goStart">Comenzar la misión</button>
+</div>
+<div class="stage0" id="avPrev"></div>
+</div>
+</section>
+
+<!-- MAPA -->
+<style>
+.mapHead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:end;margin-bottom:12px}
+.mapHead h2{font-size:clamp(28px,4vw,40px)}
+.ages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0 0 16px}
+.ages div{border-radius:12px;padding:8px 10px;background:#0001;border:2px solid var(--line);font-size:13px}
+.ages b{display:block;font-family:Fredoka;font-size:18px}
+.ages .now{border-color:var(--coral);background:#ff6b4a1f}
+.ages .past{opacity:.55}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.cty{background:transparent;color:var(--ink);border:2px solid var(--line);text-align:start;padding:10px 12px;display:grid;gap:6px}
+.cty:hover{border-color:var(--coral)}
+.cty b{font-size:16px}
+.meter{height:8px;border-radius:9px;background:#0002;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--bad);border-radius:9px;transition:width .6s}
+.cty.ok{background:#2fbf7122;border-color:var(--good)}
+.cty.ok .meter i{background:var(--good)}
+.cty small{font-size:13px;color:var(--sub)}
+.boss{margin-top:18px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;background:#1d1020;color:#fff3dc;border-radius:20px;padding:18px}
+.boss h3{font-size:24px;color:var(--sun)}
+.boss button:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:600px){.ages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="screen hide" id="scrMap">
+<div class="mapHead"><div><h2 id="mapTitle">Elige un país</h2><p class="note" id="mapSub"></p></div>
+<button class="btn alt" id="goAvatar">Cambiar avatar</button></div>
+<div class="ages" id="ages"></div>
+<div class="grid" id="grid"></div>
+<div class="boss"><div><h3>Jefe final: la Gran Corrupción</h3><p style="margin:4px 0 0" id="bossTxt"></p></div><button class="btn" id="goBoss" disabled>Enfrentar</button></div>
+</section>
+
+<!-- ANALISIS -->
+<style>
+.scan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px}
+.radar{background:#0b2724;color:#c9fff0;border-radius:20px;padding:18px;font-family:ui-monospace,Menlo,monospace;font-size:14px;min-height:280px;position:relative;overflow:hidden}
+.radar::after{content:"";position:absolute;left:0;right:0;height:40px;background:linear-gradient(#5cffc855,transparent);animation:sweep 1.6s linear infinite}
+.radar.done::after{display:none}
+@keyframes sweep{from{top:-40px}to{top:100%}}
+.radar p{margin:0 0 6px;opacity:0;animation:fin .3s forwards}
+@keyframes fin{to{opacity:1}}
+.found h2{font-size:clamp(26px,3.6vw,38px);margin-bottom:6px}
+.fl{display:grid;gap:10px;margin:14px 0}
+.fr{display:grid;grid-template-columns:10em minmax(0,1fr) 3em;gap:10px;align-items:center;font-weight:800}
+.fr .meter{height:14px}
+@media(max-width:720px){.scan{grid-template-columns:1fr}.fr{grid-template-columns:8em minmax(0,1fr) 2.6em}}
+</style>
+<section class="screen hide" id="scrScan">
+<div class="scan">
+<div class="radar" id="radar"></div>
+<div class="found"><h2 id="scanTitle">Analizando…</h2>
+<p id="scanSub" class="note">El motor revisa el país y coloca delante de ti lo que hay que eliminar.</p>
+<div class="fl" id="fl"></div>
+<p class="note">Análisis simulado para el juego: no es una medición real del país.</p>
+<button class="btn hide" id="goFight">¡A enfrentarlos!</button>
+</div></div>
+</section>
+
+<!-- BATALLA -->
+<style>
+.arena{position:relative;border-radius:22px;overflow:hidden;background:linear-gradient(#ff9b6b,#ffd08a 55%,#3a8f5b 55%,#2f7a4c);display:grid;grid-template-columns:1fr 1fr;align-items:end;padding:18px 18px 10px;min-height:clamp(260px,42vw,380px)}
+.arena.bossbg{background:linear-gradient(#2a1036,#5a1f4a 55%,#271320 55%,#1a0d16)}
+.side{display:grid;justify-items:center;gap:6px;position:relative;z-index:1}
+.side svg{width:min(210px,100%);height:auto;overflow:visible}
+.spr{display:block;height:clamp(150px,26vw,250px);width:auto;max-width:100%;object-fit:contain;filter:drop-shadow(0 8px 6px #0005)}
+.spr.mon{height:clamp(140px,24vw,230px)}
+.tag{background:#000a;color:#fff;border-radius:10px;padding:4px 10px;font-weight:800;font-size:14px;text-align:center}
+.hp{width:min(210px,100%);height:14px;border-radius:9px;background:#0005;overflow:hidden;border:2px solid #fff8}
+.hp i{display:block;height:100%;transition:width .4s}
+.hp.me i{background:var(--sky)}.hp.mon i{background:var(--bad)}
+.punch{animation:punch .4s ease-out}
+@keyframes punch{30%{transform:translateX(26px) rotate(-3deg)}100%{transform:none}}
+.hit{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(14px) rotate(4deg);filter:brightness(1.8)}40%,80%{transform:translateX(-8px) rotate(-3deg)}}
+.lunge{animation:lunge .5s}
+@keyframes lunge{40%{transform:translateX(-120px) scale(1.1)}}
+.hurt{animation:hurt .5s}
+@keyframes hurt{30%{transform:translateX(-14px);filter:brightness(2) hue-rotate(-40deg)}}
+.pop{animation:pop .6s forwards}
+@keyframes pop{to{transform:scale(0) rotate(40deg);opacity:0}}
+.dash{animation:dash .45s ease-out}
+@keyframes dash{40%{transform:translateX(55%) rotate(-6deg)}100%{transform:none}}
+.recoil{animation:recoil .08s linear 9}
+@keyframes recoil{50%{transform:translateX(-6px)}}
+.rattle{animation:shake .2s linear 4}
+.bolt{position:absolute;left:40%;width:34px;height:6px;border-radius:6px;background:#ffd23f;box-shadow:0 0 10px #ff9b00,0 0 20px #ff6b4a;z-index:2;pointer-events:none;animation:fly .22s linear forwards}
+@keyframes fly{from{transform:translateX(0)}to{transform:translateX(min(36vw,360px));opacity:.2}}
+.flash{position:absolute;left:39%;top:46%;width:46px;height:46px;border-radius:50%;background:radial-gradient(#fff,#ffd23f 40%,transparent 70%);z-index:2;pointer-events:none;opacity:0}
+.flash.on{animation:flash .08s linear 9}
+@keyframes flash{50%{opacity:1}}
+.laser{position:absolute;left:38%;width:30%;top:52%;height:8px;border-radius:8px;background:linear-gradient(90deg,#fff,#ff2d6f 30%,#ff2d6f 80%,#fff);box-shadow:0 0 12px #ff2d6f,0 0 28px #ff2d6f;transform-origin:left;transform:scaleX(0);opacity:0;z-index:2;pointer-events:none}
+.laser.on{animation:zap .38s ease-out}
+.laser.two{top:47%;background:linear-gradient(90deg,#fff,#5cc8ff 30%,#5cc8ff 80%,#fff);box-shadow:0 0 12px #5cc8ff,0 0 28px #5cc8ff}
+@keyframes zap{0%{opacity:1;transform:scaleX(0)}45%{opacity:1;transform:scaleX(1)}100%{opacity:0;transform:scaleX(1) scaleY(.2)}}
+.boom{position:absolute;left:62%;top:20%;transform:translateX(-50%);font-family:Fredoka;font-weight:700;font-size:clamp(28px,5vw,48px);color:var(--sun);-webkit-text-stroke:2px #5a1d00;pointer-events:none;opacity:0;z-index:3}
+.boom.on{animation:boom .8s}
+@keyframes boom{20%{opacity:1;transform:translateX(-50%) scale(1.2)}80%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-30px)}}
+.qbox{margin-top:16px}
+.qbox h3{font-size:clamp(20px,2.6vw,26px);margin-bottom:4px}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.opt{background:transparent;color:var(--ink);border:2px solid var(--line);padding:14px;text-align:start;font-weight:700;display:flex;gap:10px;align-items:flex-start}
+.opt:hover:not(:disabled){border-color:var(--coral);transform:translateY(-2px)}
+.opt kbd{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--coral);color:#fff;font:800 14px Nunito}
+.opt:disabled{opacity:.55;cursor:default}
+.opt.right{border-color:var(--good);background:#2fbf7122;opacity:1}
+.opt.wrong{border-color:var(--bad);background:#e5384f22;opacity:1}
+.fb{margin-top:12px;border-radius:14px;padding:12px 16px}
+.fb b{display:block}
+.fb.g{background:#2fbf7126;border-left:6px solid var(--good)}
+.fb.b{background:#e5384f22;border-left:6px solid var(--bad)}
+.fb.i{background:#5cc8ff22;border-left:6px solid var(--sky)}
+.prog{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.prog span{padding:4px 10px;border-radius:999px;font-size:13px;font-weight:800;background:#0001;border:2px solid var(--line)}
+.prog .now{border-color:var(--coral);color:var(--coral)}
+.prog .x{text-decoration:line-through;opacity:.6}
+@media(max-width:720px){.opts{grid-template-columns:1fr}}
+</style>
+<section class="screen hide" id="scrFight">
+<div class="prog" id="prog"></div>
+<div class="arena" id="arena">
+<div class="side"><div class="tag" id="meName">Héroe</div><div id="meSvg"></div><div class="hp me"><i id="meHp" style="width:100%"></i></div></div>
+<div class="side"><div class="tag" id="monName">Monstruo</div><div id="monSvg"></div><div class="hp mon"><i id="monHp" style="width:100%"></i></div></div>
+<div class="laser" id="laser"></div><div class="laser two" id="laser2"></div>
+<div class="flash" id="flash"></div><div class="boom" id="boom">¡ZAP!</div>
+</div>
+<div class="qbox">
+<h3 id="qTitle">¿Qué propones?</h3>
+<p class="note" id="qDesc" style="margin:0"></p>
+<div class="opts" id="opts"></div>
+<div class="fb hide" id="fb"></div>
+<div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn hide" id="next">Siguiente</button><button class="btn alt" id="flee">Volver al mapa</button></div>
+</div>
+</section>
+
+<!-- RESULTADO -->
+<style>
+.res{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:24px;align-items:center}
+.res h2{font-size:clamp(30px,4.4vw,46px);color:var(--good)}
+.res.lose h2{color:var(--bad)}
+.res ul{padding-left:20px}
+.res li{margin:4px 0}
+.grow{margin-top:14px;border-radius:16px;padding:14px 16px;background:#ffd23f33;border:2px solid var(--sun)}
+.grow b{font-family:Fredoka;font-size:22px;display:block}
+.burst{background:radial-gradient(circle,#ffd23f 0 30%,#ff9b6b 31% 52%,#5cc8ff 53%);border-radius:24px;display:grid;place-items:center;padding:20px;min-height:280px}
+.burst img{height:min(260px,60vw);width:auto;filter:drop-shadow(0 8px 6px #0004)}
+@media(max-width:720px){.res{grid-template-columns:1fr}}
+</style>
+<section class="screen hide" id="scrRes">
+<div class="res" id="resBox">
+<div class="burst" id="resAv"></div>
+<div><h2 id="resT"></h2><p id="resP"></p><ul id="resL"></ul><div id="resG"></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="btn" id="resGo">Volver al mapa</button></div></div>
+</div>
+</section>
+
+<!-- FINAL -->
+<style>
+.final{text-align:center}
+.final .sky{background:linear-gradient(#5cc8ff,#bfe9ff 65%,#7fd18b 65%);border-radius:24px;padding:20px;display:flex;justify-content:center;align-items:end;gap:6px;flex-wrap:wrap;min-height:300px;position:relative;overflow:hidden}
+.final .sky img{height:clamp(110px,22vw,240px);width:auto;filter:drop-shadow(0 6px 5px #0004)}
+.final h2{font-size:clamp(32px,5vw,52px);color:var(--coral);margin:22px 0 8px}
+.pact{text-align:start;max-width:760px;margin:18px auto;background:#0001;border:2px dashed var(--line);border-radius:20px;padding:18px 22px}
+.pact h3{font-size:24px;margin-bottom:8px}
+.pact ol{margin:0;padding-left:22px}
+.pact li{margin:8px 0}
+.pact li span{display:block;font-size:14px;color:var(--sub)}
+.conf{position:absolute;width:10px;height:16px;top:-20px;animation:fall 3s linear infinite}
+@keyframes fall{to{transform:translateY(360px) rotate(540deg)}}
+</style>
+<section class="screen hide final" id="scrEnd">
+<div class="sky" id="endSky"></div>
+<h2 id="endT">¡América Latina respira de nuevo!</h2>
+<p id="endP" style="max-width:62ch;margin:0 auto"></p>
+<div class="pact"><h3 id="pactT">Pacto contra la corrupción</h3><ol id="pactL"></ol></div>
+<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn" id="endMap">Seguir liberando países</button><button class="btn alt" id="reset">Jugar de nuevo</button></div>
+</section>
+
+<p class="note" style="color:#cfe7e1;text-align:center;margin:18px 0 6px">Atajo: en la batalla, pulsa 1, 2 o 3 para lanzar tu ataque.</p>
+<p class="note" style="color:#cfe7e1;text-align:center;margin:0 0 6px">Juego educativo gratuito para jóvenes de 12 a 35 años · Creado por Jorge Elías Murillo Castillo · Personajes hechos con Google Flow</p>
+</div>
+
+<script>
+{
+const YT=!!(window.ytgame&&ytgame.IN_PLAYABLES_ENV);
+let loaded=false,svT=null,paused=false,audioOn=true;
+const Q=new Set();
+function later(fn,ms){const t={fn,ms:ms||0,at:performance.now()};if(!paused)t.id=setTimeout(()=>{Q.delete(t);fn()},t.ms);Q.add(t);return t}
+function cancel(t){if(!t)return;clearTimeout(t.id);Q.delete(t)}
+function pauseGame(){if(paused)return;paused=true;const now=performance.now();Q.forEach(t=>{clearTimeout(t.id);t.ms=Math.max(0,t.ms-(now-t.at))});document.body.classList.add('paused');try{ac&&ac.suspend()}catch(e){}}
+function resumeGame(){if(!paused)return;paused=false;Q.forEach(t=>{t.at=performance.now();t.id=setTimeout(()=>{Q.delete(t);t.fn()},t.ms)});document.body.classList.remove('paused');try{audioOn&&ac&&ac.resume()}catch(e){}}
+if(YT){try{audioOn=ytgame.system.isAudioEnabled();ytgame.system.onAudioEnabledChange(v=>{audioOn=v;try{if(ac){v&&!paused?ac.resume():ac.suspend()}}catch(e){}});ytgame.system.onPause(pauseGame);ytgame.system.onResume(resumeGame)}catch(e){}}
+const COUNTRIES=['Argentina','Bolivia','Brasil','Chile','Colombia','Costa Rica','Cuba','Ecuador','El Salvador','Guatemala','Haití','Honduras','México','Nicaragua','Panamá','Paraguay','Perú','República Dominicana','Uruguay','Venezuela'];
+const WEAP={karate:'Golpe de karate',pistola:'Pistola láser',metra:'Ametralladora de rayos'};
+const AGES=[
+{a:12,t:'Escuela y casa',w:'karate',s:'Problemas sencillos de todos los días.',scan:['Revisando la escuela…','Observando hábitos en casa…','Mirando cómo tratamos lo que es de todos…']},
+{a:14,t:'Comunidad',w:'karate',s:'Problemas del barrio, las redes sociales y la participación.',scan:['Recorriendo el barrio…','Revisando lo que circula en redes…','Contando quién va a las reuniones…']},
+{a:17,t:'Ciudadanía joven',w:'pistola',s:'Votos, promesas y ayudas: hay que proponer y explicar por qué funciona.',scan:['Revisando elecciones y campañas…','Analizando programas sociales…','Comparando promesas con presupuestos…']},
+{a:21,t:'Gestión pública',w:'metra',s:'Cómo se gobierna y se gasta: propuestas con su razón.',scan:['Leyendo la información pública…','Revisando el gasto en publicidad…','Midiendo cuántos jóvenes se van del país…']},
+{a:30,t:'Males endémicos',w:'metra',s:'Problemas profundos: propuestas analizadas, con su razón y su reto.',scan:['Cruzando datos de contratos públicos…','Siguiendo la ruta del dinero…','Revisando fiscalías y tribunales…']}
+];
+const MAXL=AGES.length-1;
+const LV=[
+[ // 12 años
+{n:'Copiar en el examen',d:'Hacer trampa para sacar buena nota sin aprender.',c:'#e67e22',
+g:[['Estudiar con tiempo y pedir ayuda si no entiendo','Si aprendo de verdad, no necesito la trampa y mi nota vale lo que sé.'],['Hacer grupos de estudio con mis compañeros','Estudiar juntos ayuda a todos a aprender, sin trampas.'],['Decirle al profesor que no entendí el tema','Pedir ayuda es valiente: el profesor puede explicarlo de otra forma.']],
+t:[['Copiar solo esta vez porque nadie me ve','La trampa pequeña de hoy entrena la trampa grande de mañana.'],['Pasarle las respuestas a mi amigo para ayudarlo','No lo ayudas: no aprende y los dos hacen trampa.']]},
+{n:'Irresponsabilidad',d:'No hacer lo que me toca y echarle la culpa a otro.',c:'#d35400',
+g:[['Anotar mis tareas y cumplirlas a tiempo','Organizarme me ayuda a cumplir sin que nadie me lo tenga que recordar.'],['Reconocer cuando me equivoco y arreglarlo','Asumir el error genera confianza y evita que el problema crezca.'],['Cumplir mi parte en los trabajos de grupo','Si cada uno hace lo suyo, el equipo funciona y nadie carga con todo.']],
+t:[['Decir que el perro se comió la tarea','Mentir para esquivar la responsabilidad deja el problema vivo.'],['Esperar a que otro del grupo lo haga','Si todos esperan, nadie lo hace.']]},
+{n:'Mentiras',d:'Decir mentiras para salir de un problema.',c:'#8e44ad',
+g:[['Decir la verdad aunque me cueste','La verdad da confianza: la gente sabe que puede creerme.'],['Pedir perdón y explicar lo que pasó','Explicar con honestidad permite encontrar una solución juntos.'],['No inventar rumores sobre otras personas','Los rumores lastiman y hacen que nadie confíe en nadie.']],
+t:[['Inventar una excusa creíble','Una mentira necesita otra para sostenerse, y así se arma una cadena.'],['Echarle la culpa a un compañero','Además de mentir, perjudicas a alguien inocente.']]},
+{n:'Colarse en la fila',d:'No respetar turnos ni reglas porque tengo prisa.',c:'#c0392b',
+g:[['Respetar mi turno aunque tenga prisa','Las reglas valen para todos: así nadie sale perdiendo.'],['Llegar temprano y organizar mi tiempo','Si me organizo, no necesito saltarme la fila.'],['Defender con respeto a quien le quitan el turno','Cuando alguien defiende lo justo, los demás se animan.']],
+t:[['Colarme porque mi amigo está adelante','Eso es favoritismo: los demás esperan más por tu culpa.'],['Hacerlo porque “todos lo hacen”','Que muchos lo hagan no lo vuelve justo.']]},
+{n:'Descuido de lo público',d:'Romper o ensuciar lo que es de todos: pupitres, parques, baños.',c:'#16a085',
+g:[['Cuidar los pupitres, libros y baños de la escuela','Lo público lo pagamos todos: si lo cuido, dura más para todos.'],['Organizar una jornada de limpieza con mi clase','Trabajar juntos crea orgullo por nuestro espacio.'],['Avisar cuando algo está dañado','Reportar a tiempo evita que el daño crezca y cueste más.']],
+t:[['Rayar el pupitre porque no es mío','Precisamente porque es de todos, también es tuyo.'],['Dejar la basura porque alguien la recoge','Alguien más paga ese trabajo con dinero de todos.']]},
+{n:'Favoritismo',d:'Elegir siempre a los amigos, aunque otro lo merezca más.',c:'#2c3e50',
+g:[['Elegir los equipos por turnos o por sorteo','Así todos tienen la misma oportunidad.'],['Elegir para cada tarea a quien mejor la hace','Cuando gana quien se esfuerza, todos quieren mejorar.'],['Incluir a quien siempre queda fuera','Dar oportunidades justas hace al grupo más fuerte.']],
+t:[['Elegir solo a mis amigos','Es la versión pequeña del nepotismo: los puestos para los conocidos.'],['Dejar fuera al nuevo porque no lo conozco','Juzgar sin conocer es injusto.']]},
+{n:'Irrespeto a las normas',d:'Tirar basura, desperdiciar agua y luz, cruzar la calle en rojo.',c:'#117a65',
+g:[['Botar la basura en su lugar y reciclar','Las normas de convivencia protegen a todos, también a mí.'],['Cerrar la llave y apagar la luz que no uso','El agua y la luz cuestan dinero y recursos que son de todos.'],['Cruzar por la esquina y con la luz verde','Las reglas de tránsito existen para salvar vidas.']],
+t:[['Tirar la basura en la calle si no hay papelera cerca','Pequeños descuidos de muchos se vuelven un gran problema.'],['Dejar la luz prendida porque no la pago yo','Alguien la paga, y al final la pagamos todos.']]}
+],
+[ // 14 años
+{n:'La “mordida”',d:'Pequeños sobornos para evitar una multa o acelerar un trámite.',c:'#c0392b',
+g:[['No ofrecer ni aceptar dinero para saltarse una regla','Quien paga el soborno también lo mantiene vivo: si nadie paga, desaparece.'],['Denunciar en las líneas oficiales anticorrupción','La denuncia permite investigar y apartar a quien pide coimas.'],['Pedir que multas y trámites se paguen en el banco o en línea','Si el dinero no pasa por las manos de una persona, no hay forma de pedir mordida.']],
+t:[['Pagar algo para que la multa salga más barata','Te “ahorras” dinero hoy, pero alimentas un sistema que te cobrará siempre.'],['Callar porque denunciar no sirve','El silencio es la comida favorita de la corrupción.']]},
+{n:'Apatía y conformismo',d:'Pensar “nada va a cambiar”, “todos son iguales” o “no es mi problema”.',c:'#5d6d7e',
+g:[['Participar en el gobierno estudiantil o un grupo juvenil','Así aprendo a decidir en grupo y a exigir cuentas.'],['Hablar del tema con mi familia y amigos','Las conversaciones cambian costumbres poco a poco.'],['Hacer voluntariado en mi comunidad','Ayudar me conecta con los problemas reales y sus soluciones.']],
+t:[['Quejarme en redes y no hacer nada más','La queja sin acción no derrota a ningún monstruo.'],['Pensar que eso es cosa de adultos','Los jóvenes también cambian su país.']]},
+{n:'Desinformación',d:'Noticias falsas que confunden y tapan la verdad.',c:'#1f618d',
+g:[['Verificar en fuentes confiables antes de compartir','Un clic responsable frena la mentira.'],['Revisar quién publica, la fecha y si hay fuentes','Las noticias falsas suelen no tener autor ni pruebas.'],['Apoyar a los medios que muestran sus pruebas','El periodismo serio vigila al poder.']],
+t:[['Reenviar porque parece urgente','La prisa es la mejor amiga del engaño.'],['Creer solo lo que me gusta oír','Así cualquiera puede manipularnos.']]},
+{n:'Compras sin factura',d:'Evitar los impuestos que pagan escuelas y hospitales.',c:'#27ae60',
+g:[['Pedir siempre factura o recibo','Con factura, el negocio declara lo que vende y paga sus impuestos.'],['Aprender para qué sirven los impuestos','Con ellos se pagan escuelas, hospitales y calles: así se entiende por qué cumplir.'],['Preferir comercios formales','Sus trabajadores tienen derechos y el país recauda lo que necesita.']],
+t:[['Comprar sin factura porque sale más barato','Ese “ahorro” le quita dinero a la escuela y al hospital.'],['Comprar piratería','Perjudica a quienes crean y no deja impuestos.']]},
+{n:'Obras abandonadas',d:'Parques, calles o escuelas que nunca se terminan.',c:'#b9770e',
+g:[['Preguntar a la alcaldía cuánto costó y cuándo termina','Toda persona puede pedir información pública y deben responderle.'],['Organizar a los vecinos para vigilar la obra','Si muchos ojos miran, es más difícil desviar el dinero.'],['Publicar fotos y datos del avance, con respeto','Mostrar la realidad presiona para que la obra se termine.']],
+t:[['Pensar que así son las cosas','Resignarse deja que el dinero se siga perdiendo.'],['Acusar sin pruebas en redes','Las mentiras quitan fuerza a los reclamos verdaderos.']]},
+{n:'Poca participación',d:'No ir a las reuniones del barrio, la escuela o el municipio.',c:'#566573',
+g:[['Asistir a las reuniones de vecinos, de padres o del gobierno estudiantil','Allí se decide de cerca y se vigila a quien administra.'],['Proponer una mejora concreta para mi escuela o mi barrio','Una propuesta clara y pequeña se puede cumplir y medir.'],['Invitar a otros jóvenes a participar','Más voces hacen que las autoridades escuchen.']],
+t:[['Dejar que siempre decidan los mismos','Si no vas, otros deciden por ti, a veces en su propio beneficio.'],['Ir solo cuando reparten algo','Participar no es recibir: es aportar y vigilar.']]}
+],
+[ // 17 años
+{n:'Compra de votos',d:'Cambiar regalos o dinero por el voto de la gente.',c:'#d35400',
+g:[['Votar informado comparando propuestas y trayectoria','Un voto pensado elige a quien cumple, no a quien regala.'],['Denunciar a quien ofrece regalos o dinero por el voto','Comprar votos es un delito electoral; la denuncia permite sancionar la trampa.'],['Educación cívica sobre el secreto del voto','Quien sabe que su voto es secreto no se siente obligado por un regalo.']],
+t:[['Aceptar el regalo y votar por quien lo dio','Normaliza la compra de votos y premia al tramposo.'],['No votar porque todos son iguales','Si no participas, otros deciden por ti.']]},
+{n:'Clientelismo',d:'Dar ayudas solo a quien apoya a cierto político.',c:'#a04000',
+g:[['Programas sociales con requisitos públicos y claros','La ayuda llega por derecho, no por apoyar a alguien.'],['Publicar listas de beneficiarios, protegiendo datos sensibles','Se puede revisar que nadie reciba de más ni por favor político.'],['Prohibir usar los programas sociales en campaña','Así nadie puede chantajear con la ayuda.']],
+t:[['Apoyar al político que reparte bolsas de comida','Esa ayuda se cobra después con lealtad y silencio.'],['Que el alcalde decida a dedo quién recibe ayuda','Sin reglas, la ayuda se vuelve premio político.']]},
+{n:'Nepotismo',d:'Dar puestos públicos a familiares y amigos.',c:'#8e44ad',
+g:[['Concursos públicos por mérito para los empleos del Estado','Gana quien demuestra capacidad, no quien tiene padrino.'],['Prohibir contratar familiares en la misma institución','Una regla clara corta el favoritismo de raíz.'],['Publicar quién fue contratado, su perfil y su salario','Con la información a la vista, el favoritismo se nota enseguida.']],
+t:[['Contratar al conocido porque es de confianza','La confianza personal no reemplaza la capacidad.'],['Aceptarlo porque así funciona','Normalizarlo es rendirse ante el monstruo.']]},
+{n:'Paternalismo',d:'Esperar que el Estado lo resuelva todo, recibir y no aportar nada.',c:'#a93226',
+g:[['Que las ayudas vayan unidas a capacitación y empleo','La ayuda abre una puerta; la capacitación permite salir adelante por cuenta propia.'],['Ayudas con reglas claras y metas, temporales cuando corresponde','Así llega a quien de verdad la necesita y no se vuelve dependencia.'],['Asumir mi parte: estudiar, trabajar y cuidar lo común','Un país mejora cuando cada persona aporta, no solo recibe.']],
+t:[['Quitar toda ayuda de golpe','Deja sin protección a quien la necesita de verdad y no ataca la causa.'],['Recibir sin exigir nada a quien gobierna','Quien solo recibe y calla deja que le den poco y le quiten mucho.']]},
+{n:'Populismo',d:'Promesas fáciles y regalos que el país no puede pagar.',c:'#e74c3c',
+g:[['Exigir a cada candidato cómo y con qué dinero cumplirá','Una promesa sin plan ni presupuesto es solo publicidad.'],['Comparar propuestas con datos y verificadores de datos','Los datos desarman las promesas mágicas.'],['Debates públicos entre candidatos','Frente a frente se nota quién tiene propuestas reales.']],
+t:[['Votar por quien promete más','Prometer es gratis; cumplir cuesta, y alguien paga la cuenta.'],['Creer en soluciones mágicas e inmediatas','Los problemas profundos necesitan trabajo sostenido.']]}
+],
+[ // 21 años
+{n:'Falta de transparencia',d:'Esconder información que la gente tiene derecho a conocer.',c:'#7f8c8d',
+g:[['Leyes de acceso a la información con plazos de respuesta','Cualquier persona puede pedir datos y deben contestarle a tiempo.'],['Datos abiertos del presupuesto en formatos fáciles','Así ciudadanos y periodistas pueden revisar el gasto.'],['Proteger a periodistas y a quienes denuncian','Sin miedo, la información sale a la luz.']],
+t:[['Declarar todo “secreto” por seguridad','El secreto innecesario es la sombra donde crece la corrupción.'],['Publicar los datos en documentos imposibles de leer','Transparencia de mentira: está, pero nadie puede usarla.']]},
+{n:'Abuso de poder',d:'Usar un cargo para beneficio propio o para intimidar.',c:'#6c3483',
+g:[['Contrapesos: tribunales y contraloría independientes','Ningún poder debe revisarse a sí mismo.'],['Defensorías que reciban quejas ciudadanas','La gente tiene a dónde acudir cuando la tratan mal.'],['Respetar los periodos de los cargos','El poder sin límite de tiempo tiende al abuso.']],
+t:[['Dar más poder a un líder fuerte para que arregle todo','Concentrar poder sin control abre la puerta al abuso.'],['Obedecer aunque la orden sea injusta','Callar ante el abuso lo hace crecer.']]},
+{n:'Despilfarro',d:'Gastar en propaganda, viajes y obras de imagen en vez de lo necesario.',c:'#d4ac0d',
+g:[['Presupuesto por resultados: cada gasto con una meta medible','Si se mide lo que logra cada gasto, el despilfarro queda en evidencia. Reto: elegir metas que no se puedan maquillar.'],['Límites y reportes públicos del gasto en publicidad oficial','La propaganda pagada con dinero público se vuelve visible y controlable.'],['Presupuestos participativos en los municipios','Los vecinos ayudan a decidir qué es prioritario.']],
+t:[['Hacer una gran inauguración aunque la obra no sea prioritaria','Se gana una foto y se pierde lo que de verdad hacía falta.'],['Recortar todo por igual, lo útil y lo inútil','Recortar sin analizar daña servicios esenciales.']]},
+{n:'Falta de planificación',d:'Gobernar para la próxima elección y abandonar lo que empezó el anterior.',c:'#7d6608',
+g:[['Planes de desarrollo a largo plazo acordados entre partidos','Los acuerdos amplios sobreviven a los cambios de gobierno.'],['Terminar las obras útiles aunque las haya empezado otro gobierno','Abandonarlas desperdicia el dinero ya invertido.'],['Decidir con estudios y datos','Planificar con evidencia evita improvisar y repetir errores.']],
+t:[['Cambiar todo lo que hizo el gobierno anterior','Borrar sin evaluar desperdicia lo que sí funcionaba.'],['Hacer solo obras que se terminen antes de la elección','Se elige lo rápido y visible, no lo importante.']]},
+{n:'Sin rendir cuentas',d:'Autoridades que no explican qué hicieron con el poder y el dinero.',c:'#515a5a',
+g:[['Informes públicos periódicos con metas y resultados','Así la ciudadanía compara lo prometido con lo logrado.'],['Contralorías y auditorías independientes','Un auditor que no depende del auditado puede decir la verdad.'],['Audiencias públicas donde la gente pregunta','Responder de frente obliga a explicar cada decisión.']],
+t:[['Informar solo los logros y esconder los errores','Una rendición de cuentas a medias es propaganda.'],['Confiar en que lo hicieron bien','La confianza sin control es una puerta abierta.']]},
+{n:'Fuga de talentos',d:'Jóvenes preparados que se van porque aquí no se premia el esfuerzo.',c:'#2874a6',
+g:[['Empleos públicos y becas por mérito, no por contactos','Si el esfuerzo se premia, vale la pena quedarse.'],['Apoyo a emprendedores e innovación local','Crear oportunidades aquí retiene el talento.'],['Programas para que quienes se fueron colaboren o regresen','El conocimiento ganado afuera puede volver al país.']],
+t:[['Culpar a quien se va','Señalar a las personas no cambia las causas por las que se van.'],['Repartir los puestos entre conocidos','El amiguismo es una de las razones por las que el talento se va.']]}
+],
+[ // 30 años
+{n:'Sobrecostos en obras',d:'Contratos amañados que hacen pagar al país mucho más por menos.',c:'#b03a2e',
+g:[['Compras públicas en un portal abierto con datos estándar (contratación abierta)','Permite comparar precios, proveedores y plazos de cada contrato. Reto: que la ciudadanía y la prensa realmente usen esos datos.'],['Comparar cada precio con precios de referencia del mercado','Los sobrecostos aparecen como alertas automáticas. Reto: mantener los precios de referencia actualizados.'],['Supervisión independiente y veedurías ciudadanas en obras grandes','Quien vigila no depende de quien construye. Reto: dar a las veedurías acceso real a la obra y a los documentos.']],
+t:[['Contratar directo “por emergencia” para ir más rápido','Las emergencias sin control son la vía favorita para saltarse la competencia.'],['Dividir un contrato grande en muchos pequeños','Es un truco conocido para evitar la licitación pública.']]},
+{n:'Impunidad',d:'Delitos de corrupción que nunca reciben castigo.',c:'#2c3e50',
+g:[['Fiscales y jueces elegidos por mérito, con estabilidad en el cargo','Si no pueden ser removidos por incomodar, investigan sin miedo. Reto: que la selección sea transparente.'],['Protección real a denunciantes y testigos','Muchos casos solo se conocen desde adentro. Reto: garantizar su seguridad y su empleo.'],['Cooperación internacional para seguir el dinero entre países','La corrupción cruza fronteras; la investigación también debe hacerlo. Reto: respetar los procesos legales de cada país.']],
+t:[['Subir mucho las penas sin mejorar las investigaciones','Una pena enorme no asusta si casi nadie es condenado.'],['Crear una oficina anticorrupción que dependa del mismo gobierno','Sin independencia, puede investigar a los rivales y proteger a los amigos.']]},
+{n:'Lavado de dinero',d:'Empresas fantasma que esconden el dinero de la corrupción.',c:'#145a32',
+g:[['Registro público de los dueños reales de las empresas (beneficiarios finales)','Muestra qué personas están realmente detrás de cada empresa. Reto: verificar que los datos sean verdaderos.'],['Que bancos y notarios reporten operaciones sospechosas','Crea alertas donde el dinero ilegal intenta entrar al sistema. Reto: no ahogar en trámites a la gente común.'],['Recuperar los bienes de la corrupción y devolverlos a la sociedad','Si el delito no deja ganancia, pierde su atractivo. Reto: procesos justos y rápidos.']],
+t:[['Perdonar a quien declare dinero escondido sin investigar su origen','Premia al que escondió y lava el dinero sucio.'],['Permitir empresas anónimas para atraer inversión','El anonimato es el escondite perfecto del dinero corrupto.']]},
+{n:'Campañas compradas',d:'Dinero ilegal que financia campañas y luego se cobra con favores.',c:'#943126',
+g:[['Límites a las donaciones y reportes públicos durante la campaña','Se sabe quién financia a quién antes de votar. Reto: controlar el dinero en efectivo.'],['Auditoría independiente de los gastos de campaña','Compara lo declarado con lo realmente gastado. Reto: que las sanciones se apliquen a tiempo.'],['Prohibir que los contratistas del Estado financien campañas','Evita que una donación se pague después con contratos. Reto: detectar donaciones a través de terceros.']],
+t:[['Prohibir las donaciones privadas sin controlar el efectivo','El dinero simplemente se esconde y se vuelve invisible.'],['Que cada partido se revise a sí mismo','Nadie es buen juez de su propia causa.']]},
+{n:'Conflicto de intereses',d:'Funcionarios que deciden sobre asuntos donde ganan ellos o sus socios.',c:'#4a235a',
+g:[['Declaraciones públicas de bienes e intereses de los funcionarios','Permiten ver si alguien se enriquece o decide sobre sus propios negocios. Reto: revisarlas, no solo archivarlas.'],['Obligación de apartarse de decisiones donde tienen interés','Quien tiene un interés personal no vota ni firma. Reto: sancionar a quien lo oculte.'],['Un periodo de espera antes de pasar del gobierno a empresas que regulaba','Frena las “puertas giratorias” entre quien regula y quien es regulado. Reto: que sea razonable y no impida trabajar.']],
+t:[['Confiar en la palabra del funcionario','La confianza no sustituye las reglas ni los controles.'],['Que la empresa del ministro compita “igual que todas”','Nunca compite igual quien está del lado que decide.']]},
+{n:'Instituciones débiles',d:'Leyes que se aplican distinto según quién seas.',c:'#1c2833',
+g:[['Carrera pública profesional, protegida de presiones políticas','Funcionarios estables y capacitados aplican la ley igual para todos. Reto: evaluar su desempeño para que la estabilidad no se vuelva comodidad.'],['Separación real de poderes y órganos de control autónomos','Cuando cada poder vigila al otro, nadie queda por encima de la ley. Reto: proteger esa autonomía con reglas difíciles de cambiar.'],['Trámites y decisiones digitales que dejan registro','Lo que queda registrado se puede revisar y corregir. Reto: que toda la población tenga acceso a internet.']],
+t:[['Cambiar las reglas cada vez que cambia el gobierno','Las instituciones se debilitan cuando dependen de quien manda.'],['Saltarse los controles para resolver más rápido','Lo rápido sin control termina saliendo caro.']]}
+]];
+const FALLACIES=['Porque así la gente tendrá miedo de opinar.','Porque castiga a todos por igual, culpables o inocentes.','Porque el problema desaparece con solo anunciarlo.','Porque así una sola persona controla todo sin que nadie la revise.','Porque es más rápido que seguir las reglas.','Porque así nadie más tiene que participar.','Porque lo importante es que parezca que se hace algo.','Porque los problemas se arreglan solos con el tiempo.'];
+const SKINS=['#f6d2b3','#e3a87e','#c68642','#8d5524','#5b3a1e'];
+const SHIRTS=['#ff6b4a','#5cc8ff','#ffd23f','#2fbf71','#9b59b6','#ffffff'];
+const HAIRS=['#1b1410','#5a3a1a','#b5651d','#e8c36a','#c0392b'];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S={name:'',skin:1,shirt:0,hair:0,lvl:0,xp:0,done:[],pact:[],pts:0,boss:false};
+let B=null;
+
+const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+const rng=seed=>()=>((seed=Math.imul(seed^seed>>>15,seed|1)+0x6D2B79F5>>>0)%10000)/10000;
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function analyze(c,l){const r=rng(hash(c+l)),pool=LV[l],idx=[...pool.keys()];for(let i=idx.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}return idx.slice(0,3).map(i=>({is:pool[i],lvl:50+l*8+Math.floor(r()*(40-l*6))}))}
+function level(c){if(S.done.includes(c))return 6;const a=analyze(c,S.lvl);return Math.round(a.reduce((s,x)=>s+x.lvl,0)/a.length)}
+const deep=()=>B.boss||S.lvl>=2;
+
+const GUN={karate:'<path d="M200 118l14 6M202 142l14-6" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>',
+pistola:'<rect x="178" y="116" width="26" height="16" rx="5" fill="#2c3e50"/><path d="M200 118h22a6 6 0 0 1 0 12h-22z" fill="#5cc8ff"/><rect x="182" y="130" width="9" height="16" rx="3" fill="#2c3e50"/><circle cx="224" cy="124" r="4" fill="#ff2d6f"/>',
+metra:'<rect x="166" y="112" width="58" height="24" rx="6" fill="#34495e"/><rect x="222" y="118" width="26" height="12" rx="3" fill="#2c3e50"/><path d="M228 118v12M234 118v12M240 118v12" stroke="#5cc8ff" stroke-width="2"/><circle cx="182" cy="146" r="11" fill="#ffd23f" stroke="#7a5a00" stroke-width="2"/><rect x="190" y="104" width="22" height="8" rx="3" fill="#5cc8ff"/><circle cx="252" cy="124" r="5" fill="#ff2d6f"/>'};
+function avatar(sk,sh,hr,l){
+const sc=[.8,.86,.92,.97,1][l],w=AGES[l].w;
+const acc=[
+'<rect x="56" y="40" width="90" height="10" rx="5" fill="#ff6b4a"/><path d="M146 45l18-8-4 14z" fill="#ff6b4a"/><rect x="60" y="168" width="80" height="9" fill="#fff"/>',
+'<rect x="56" y="40" width="90" height="10" rx="5" fill="#ff6b4a"/><path d="M146 45l18-8-4 14z" fill="#ff6b4a"/><rect x="60" y="168" width="80" height="10" fill="#1b1410"/><path d="M96 177l-8 18M104 177l8 18" stroke="#1b1410" stroke-width="6"/>',
+'<path d="M66 116l64 70" stroke="#1d2321" stroke-width="7" stroke-linecap="round"/><path d="M58 64a42 42 0 0 1 84 0" stroke="#1d2321" stroke-width="6" fill="none"/><rect x="50" y="62" width="12" height="22" rx="5" fill="#1d2321"/><rect x="138" y="62" width="12" height="22" rx="5" fill="#1d2321"/>',
+'<circle cx="80" cy="140" r="11" fill="#ffd23f" stroke="#7a5a00" stroke-width="2"/><path d="M75 140l4 4 7-8" stroke="#7a5a00" stroke-width="3" fill="none"/>',
+'<path d="M100 116l-7 8 7 40 7-40z" fill="#c0392b"/><circle cx="84" cy="74" r="12" fill="none" stroke="#1b1410" stroke-width="3"/><circle cx="118" cy="74" r="12" fill="none" stroke="#1b1410" stroke-width="3"/><path d="M96 74h10" stroke="#1b1410" stroke-width="3"/>'][l];
+return `<svg viewBox="0 0 210 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Avatar de ${AGES[l].a} años">
+<ellipse cx="100" cy="232" rx="60" ry="8" fill="#0003"/>
+<g transform="translate(100 232) scale(${sc}) translate(-100 -232)">
+<rect x="70" y="180" width="22" height="50" rx="8" fill="#2c3e50"/><rect x="108" y="180" width="22" height="50" rx="8" fill="#2c3e50"/>
+<rect x="60" y="112" width="80" height="80" rx="24" fill="${sh}" stroke="#0002" stroke-width="3"/>
+<rect x="38" y="118" width="22" height="56" rx="11" fill="${sh}"/><circle cx="49" cy="178" r="11" fill="${sk}"/>
+<g class="fist"><rect x="138" y="122" width="44" height="20" rx="10" fill="${sh}"/>${GUN[w]}<circle cx="186" cy="132" r="15" fill="${sk}" stroke="#0003" stroke-width="3"/></g>
+<circle cx="100" cy="70" r="46" fill="${sk}"/>
+<path d="M54 66c0-34 20-48 46-48s48 14 46 46c-12-14-30-20-52-18-16 2-30 8-40 20z" fill="${hr}"/>
+<circle cx="84" cy="74" r="6" fill="#1b1410"/><circle cx="118" cy="74" r="6" fill="#1b1410"/><circle cx="86" cy="72" r="2" fill="#fff"/><circle cx="120" cy="72" r="2" fill="#fff"/>
+<path d="M76 60l14-3M112 57l14 3" stroke="#1b1410" stroke-width="4" stroke-linecap="round"/>
+<path d="M86 94q15 12 30 0" stroke="#1b1410" stroke-width="4" fill="none" stroke-linecap="round"/>
+<circle cx="72" cy="88" r="6" fill="#ff6b4a44"/><circle cx="130" cy="88" r="6" fill="#ff6b4a44"/>
+${acc}</g></svg>`}
+const heroImg=l=>`<img class="spr" src="heroe${AGES[l].a}.webp" alt="${esc(S.name||'Héroe')} con ${AGES[l].a} años">`;
+const myAv=l=>heroImg(l??S.lvl);
+const MSPR={codicia:['La “mordida”','Compras sin factura','Sobrecostos en obras','Lavado de dinero','Despilfarro','Campañas compradas','Clientelismo','Evasión'],
+flojera:['Irresponsabilidad','Apatía y conformismo','Poca participación','Descuido de lo público','Falta de planificación','Paternalismo'],
+escondite:['Copiar en el examen','Falta de transparencia','Sin rendir cuentas','Impunidad','Colarse en la fila','Irrespeto a las normas'],
+promesas:['Populismo','Compra de votos','Desinformación','Obras abandonadas'],
+doscaras:['Mentiras','Nepotismo','Favoritismo','Conflicto de intereses','Abuso de poder','Instituciones débiles','Fuga de talentos']};
+const monKey=n=>Object.keys(MSPR).find(k=>MSPR[k].includes(n))||'doscaras';
+const monImg=(n,boss)=>`<img class="spr mon" src="m_${boss?'jefe':monKey(n)}.webp" alt="${esc(n)}">`;
+
+function monster(col,label,boss){
+return `<svg viewBox="0 0 220 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(label)}">
+<ellipse cx="110" cy="222" rx="70" ry="8" fill="#0004"/>
+${boss?'<path d="M50 60l10-40 22 30 28-42 28 42 22-30 10 40z" fill="#ffd23f" stroke="#7a5a00" stroke-width="3"/>':''}
+<path d="M30 140c0-60 36-96 80-96s80 36 80 96c0 30-8 56-20 76l-14-14-14 16-16-16-16 16-16-16-14 14c-12-20-20-46-20-76z" fill="${col}" stroke="#0004" stroke-width="4"/>
+<path d="M44 110l-22-24M176 110l22-24" stroke="${col}" stroke-width="12" stroke-linecap="round"/>
+<circle cx="84" cy="112" r="18" fill="#fff"/><circle cx="138" cy="112" r="18" fill="#fff"/>
+<circle cx="88" cy="116" r="8" fill="#1b1410"/><circle cx="134" cy="116" r="8" fill="#1b1410"/>
+<path d="M62 88l38 14M160 88l-38 14" stroke="#1b1410" stroke-width="7" stroke-linecap="round"/>
+<path d="M74 156q36 -14 72 0v10H74z" fill="#1b1410"/>
+<path d="M82 156l6 10 6-12 6 12 6-12 6 12 6-12 6 12 6-10" fill="#fff"/>
+</svg>`}
+
+function save(){if(!loaded)return;if(svT)cancel(svT);svT=later(()=>{svT=null;const str=JSON.stringify(S);
+if(YT){ytgame.game.saveData(str).catch(()=>{try{ytgame.health.logWarning('saveData failed')}catch(e){}})}else{try{localStorage.setItem('hcc2',str)}catch(e){}}},500)}
+function stats(){$('sAge').textContent=AGES[S.lvl].a+' años';$('sPts').textContent=S.pts+' puntos';$('sLib').textContent=S.done.length+' de 20 países'}
+function show(id){for(const s of document.querySelectorAll('.screen'))s.classList.toggle('hide',s.id!==id);stats();scrollTo({top:0,behavior:'smooth'})}
+
+// SONIDOS
+let ac;
+function ctx(){ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended'&&audioOn&&!paused)ac.resume();return ac}
+function tone(f,f2,d,type,v,delay){if(!audioOn||paused)return;try{const a=ctx(),t=a.currentTime+(delay||0),o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function laserSnd(){tone(2800,110,.32,'sawtooth',.09);tone(1900,80,.3,'square',.05);tone(5200,400,.12,'sine',.05);tone(140,50,.18,'triangle',.18,.22)}
+let NB;function nz(d,delay,ft,f1,f2,v){if(!audioOn||paused)return;try{const a=ctx(),t=a.currentTime+(delay||0);if(!NB){NB=a.createBuffer(1,a.sampleRate,a.sampleRate);const c=NB.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1}
+const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=NB;f.type=ft;f.frequency.setValueAtTime(f1,t);f.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f).connect(g).connect(a.destination);s.start(t,0,d+.02)}catch(e){}}
+function karateSnd(){nz(.24,0,'bandpass',300,3200,.6);tone(420,700,.12,'sawtooth',.05,.02);tone(190,55,.2,'triangle',.4,.2);nz(.07,.2,'highpass',1800,1800,.5)}
+function metraSnd(){for(let i=0;i<10;i++){const d=i*.075;nz(.05,d,'highpass',700,700,.5);tone(170,55,.06,'square',.14,d);tone(1500,300,.04,'sawtooth',.03,d)}}
+function hurtSnd(){tone(160,60,.35,'sawtooth',.12)}
+function beep(k){tone(700+k*40,500+k*40,.06,'sine',.05)}
+
+// INICIO
+function picks(){
+$('pkAge').innerHTML=AGES.map((a,i)=>`<button class="ag" data-k="lvl" data-i="${i}" aria-pressed="${S.lvl===i}">${a.a} años</button>`).join('');
+$('avPrev').innerHTML=myAv()}
+document.addEventListener('click',e=>{const b=e.target.closest('.sw,.ag');if(!b)return;const k=b.dataset.k;if(k==='lvl'&&S.lvl!==+b.dataset.i)S.xp=0;S[k]=+b.dataset.i;picks();stats();save()});
+$('nm').addEventListener('input',()=>{S.name=$('nm').value.trim();save()});
+$('goStart').onclick=()=>{S.name=$('nm').value.trim()||'Héroe';ctx();save();map()};
+$('goAvatar').onclick=()=>{$('nm').value=S.name;picks();show('scrStart')};
+
+// MAPA
+function map(){
+const A=AGES[S.lvl];
+$('mapTitle').textContent=`${S.name}, ${A.a} años: elige un país`;
+$('mapSub').textContent=A.s+(S.lvl<MAXL?` Libera ${2-S.xp} país${2-S.xp>1?'es':''} más para crecer.`:'');
+$('ages').innerHTML=AGES.map((a,i)=>`<div class="${i===S.lvl?'now':i<S.lvl?'past':''}"><b>${a.a} años</b>${a.t}<br><small>${WEAP[a.w]}</small></div>`).join('');
+$('grid').innerHTML=COUNTRIES.map(c=>{const ok=S.done.includes(c),l=level(c);return `<button class="cty${ok?' ok':''}" data-c="${esc(c)}"><b>${esc(c)}</b><span class="meter"><i style="width:${l}%"></i></span><small>${ok?'Liberado (puedes repetir)':'Problemas: '+l+'%'}</small></button>`}).join('');
+const open=S.boss||(S.lvl===MAXL&&S.xp>=2);$('goBoss').disabled=!open;
+$('bossTxt').textContent=S.boss?'Ya la derrotaste. Puedes volver a enfrentarla.':open?'¡Está débil! Es el momento de enfrentarla.':S.lvl<MAXL?'Se abre cuando tu héroe tenga 30 años y libere 2 países más.':`Libera ${2-S.xp} país${2-S.xp>1?'es':''} más para desafiarla.`;
+show('scrMap')}
+$('grid').onclick=e=>{const b=e.target.closest('.cty');if(b){ctx();scan(b.dataset.c)}};
+
+// ANALISIS
+let tm=[];
+function scan(c){
+tm.forEach(cancel);tm=[];
+const a=analyze(c,S.lvl),A=AGES[S.lvl];
+$('scanTitle').textContent='Analizando '+c+'…';$('fl').innerHTML='';$('goFight').classList.add('hide');
+const R=$('radar');R.classList.remove('done');R.innerHTML='';
+const lines=['> Motor de análisis · nivel '+A.a+' años',...A.scan.map(s=>'> '+s),...a.map(x=>'> ALERTA: '+x.is.n.toUpperCase()),'> Análisis completo.'];
+lines.forEach((t,k)=>tm.push(later(()=>{const p=document.createElement('p');p.textContent=t;R.append(p);beep(k)},k*380)));
+tm.push(later(()=>{R.classList.add('done');$('scanTitle').textContent='Esto encontró el motor en '+c;
+$('fl').innerHTML=a.map(x=>`<div class="fr"><span>${esc(x.is.n)}</span><span class="meter"><i style="width:0;background:${x.is.c}" data-w="${x.lvl}"></i></span><span>${x.lvl}%</span></div>`).join('');
+requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('#fl i').forEach(i=>i.style.width=i.dataset.w+'%')));
+$('goFight').classList.remove('hide');$('goFight').onclick=()=>fight(c,a.map(x=>x.is),false)},lines.length*380+200));
+show('scrScan')}
+
+// BATALLA
+function fight(c,list,boss){
+B={c,list,boss,k:0,hp:100,max:boss?300:100,me:100,used:new Map(),won:[]};
+if(boss){B.hp=300;B.list=shuffle([...LV[3],...LV[4]]).slice(0,6)}
+$('arena').classList.toggle('bossbg',boss);
+$('meName').textContent=`${S.name} · ${AGES[S.lvl].a} años · ${WEAP[AGES[S.lvl].w]}`;$('meSvg').innerHTML=myAv();
+loadMon();show('scrFight')}
+function cur(){return B.list[B.k]}
+function loadMon(){
+const is=cur();
+if(B.boss){$('monName').textContent='La Gran Corrupción';$('monSvg').innerHTML=monImg('La Gran Corrupción',1)}
+else{B.hp=100;$('monName').textContent=is.n;$('monSvg').innerHTML=monImg(is.n)}
+$('prog').innerHTML=B.boss?`<span class="now">Jefe final · ataque con ${esc(is.n)}</span>`:B.list.map((x,k)=>`<span class="${k===B.k?'now':k<B.k?'x':''}">${esc(x.n)}</span>`).join('')+`<span>${esc(B.c)}</span>`;
+bars();round()}
+function bars(){$('monHp').style.width=Math.max(0,B.hp/B.max*100)+'%';$('meHp').style.width=Math.max(0,B.me)+'%'}
+function render(title,desc,opts){
+$('qTitle').textContent=title;$('qDesc').textContent=desc;B.opts=opts;
+$('opts').innerHTML=opts.map((o,i)=>`<button class="opt" data-i="${i}"><kbd>${i+1}</kbd><span>${esc(o.txt)}</span></button>`).join('');
+$('fb').className='fb hide';$('next').classList.add('hide');B.lock=false}
+function round(){
+const is=cur();B.stage='prop';
+let used=B.used.get(is)||[];
+let left=is.g.map((x,i)=>({txt:x[0],why:x[1],good:1,gi:i})).filter(x=>!used.includes(x.gi));
+if(!left.length){used=[];B.used.set(is,used);left=is.g.map((x,i)=>({txt:x[0],why:x[1],good:1,gi:i}))}
+const n=B.boss?1:Math.min(2,left.length);
+const opts=shuffle(left).slice(0,n).concat(shuffle(is.t).slice(0,3-n).map(x=>({txt:x[0],why:x[1],good:0})));
+render(B.boss?`La Gran Corrupción ataca con: ${is.n}`:`¿Cómo eliminas: ${is.n}?`,is.d+' Elige la propuesta que lanza tu ataque.',shuffle(opts))}
+function whyRound(o){
+B.stage='why';B.prop=o;
+const opts=shuffle([{txt:o.why.split(' Reto:')[0],good:1},...shuffle(FALLACIES).slice(0,2).map(t=>({txt:t,good:0}))]);
+render('Analiza: ¿por qué funciona esta propuesta?','“'+o.txt+'”. Si aciertas la razón, atacas otra vez.',opts)}
+$('opts').onclick=e=>{const b=e.target.closest('.opt');if(b)choose(+b.dataset.i)};
+addEventListener('keydown',e=>{if(!paused&&!$('scrFight').classList.contains('hide')&&/^[123]$/.test(e.key))choose(+e.key-1)});
+function anim(el,c){if(!el)return;el.classList.remove(c);void el.offsetWidth;el.classList.add(c)}
+function zap(second){
+const meS=$('meSvg').firstElementChild,moS=$('monSvg').firstElementChild,w=AGES[S.lvl].w,boom=t=>{$('boom').textContent=t;anim($('boom'),'on')};
+if(w==='karate'){anim($('meSvg').parentElement,'dash');karateSnd();later(()=>{anim(moS,'hit');boom(['¡HIYA!','¡JA!','¡KIAI!'][Math.floor(Math.random()*3)])},180)}
+else if(w==='pistola'){anim(meS,'punch');anim($(second?'laser2':'laser'),'on');laserSnd();later(()=>{anim(moS,'hit');boom(['¡ZAP!','¡FIUUU!','¡BZZT!'][Math.floor(Math.random()*3)])},160)}
+else{anim(meS,'recoil');anim($('flash'),'on');metraSnd();const ar=$('arena');
+for(let i=0;i<10;i++)later(()=>{const b=document.createElement('i');b.className='bolt';b.style.top=(44+Math.random()*12)+'%';ar.append(b);later(()=>b.remove(),260)},i*75);
+later(()=>{anim(moS,'rattle');boom('¡RA-TA-TA-TA!')},120)}}
+function fbSet(cls,head,body){const f=$('fb');f.className='fb '+cls;f.innerHTML=`<b>${esc(head)}</b>${esc(body)}`}
+function choose(i){
+if(B.lock||!B.opts||!B.opts[i])return;B.lock=true;
+const o=B.opts[i],btns=[...document.querySelectorAll('.opt')];btns.forEach(b=>b.disabled=true);
+const nx=$('next');
+if(B.stage==='prop'){
+if(o.good){
+btns[i].classList.add('right');zap(false);
+B.hp-=B.boss?30:deep()?20:34;S.pts+=100;
+const u=B.used.get(cur())||[];u.push(o.gi);B.used.set(cur(),u);
+if(!S.pact.some(p=>p[0]===o.txt))S.pact.push([o.txt,o.why]);
+if(deep()){fbSet('g','¡Ataque certero!','Ahora demuestra que entiendes la propuesta.');later(bars,250);save();stats();
+nx.textContent='Analizar la razón';nx.classList.remove('hide');nx.onclick=()=>whyRound(o);nx.focus({preventScroll:true});return}
+fbSet('g','¡Ataque certero! Por qué funciona:',o.why);
+}else{
+btns[i].classList.add('wrong');btns.forEach((b,k)=>B.opts[k].good&&b.classList.add('right'));
+anim($('monSvg').firstElementChild,'lunge');later(()=>{anim($('meSvg').firstElementChild,'hurt');hurtSnd()},200);
+B.hp=Math.min(B.max,B.hp+15);B.me-=25;S.pts=Math.max(0,S.pts-30);
+fbSet('b','¡Ay! Esa propuesta alimenta al monstruo.',o.why);
+}}else{
+if(o.good){btns[i].classList.add('right');zap(true);B.hp-=B.boss?20:14;S.pts+=50;fbSet('g','¡Análisis correcto! Segundo ataque.',B.prop.why)}
+else{btns[i].classList.add('wrong');btns.forEach((b,k)=>B.opts[k].good&&b.classList.add('right'));anim($('meSvg').firstElementChild,'hurt');hurtSnd();B.me-=10;fbSet('b','Esa razón no se sostiene. La razón real:',B.prop.why)}
+}
+resolve()}
+function resolve(){
+later(bars,250);save();stats();
+const nx=$('next');nx.classList.remove('hide');
+if(B.me<=0){nx.textContent='Ver resultado';nx.onclick=lose}
+else if(B.hp<=0){
+later(()=>anim($('monSvg').firstElementChild,'pop'),500);
+B.won.push(cur().n);
+if(B.boss||B.k===B.list.length-1){nx.textContent='¡Victoria!';nx.onclick=win}
+else{$('fb').insertAdjacentHTML('beforeend',`<br><b>¡Eliminaste ${esc(cur().n)}!</b>`);nx.textContent='Siguiente problema';nx.onclick=()=>{B.k++;loadMon()}}
+}else{nx.textContent='Siguiente ataque';nx.onclick=()=>{if(B.boss){B.k=(B.k+1)%B.list.length;loadMon()}else round()}}
+nx.focus({preventScroll:true})}
+$('flee').onclick=map;
+
+function lose(){
+$('resBox').classList.add('lose');$('resAv').innerHTML=myAv();
+$('resT').textContent='Te quedaste sin energía';
+$('resP').textContent='La corrupción se alimenta de las malas decisiones. Relee por qué funcionaba cada propuesta correcta y vuelve a intentarlo.';
+$('resL').innerHTML='';$('resG').innerHTML='';
+$('resGo').textContent='Intentar de nuevo';$('resGo').onclick=()=>B.boss?fight('',[],true):fight(B.c,B.list,false);show('scrRes')}
+function win(){
+if(B.boss){S.boss=true;S.pts+=500;save();return end()}
+if(!S.done.includes(B.c))S.done.push(B.c);S.pts+=200;S.xp++;
+let grew=false;if(S.xp>=2&&S.lvl<MAXL){S.lvl++;S.xp=0;grew=true}
+save();
+$('resBox').classList.remove('lose');$('resAv').innerHTML=myAv();
+$('resT').textContent=`¡${B.c} está libre!`;
+$('resP').textContent=`${S.name} eliminó estos males con propuestas positivas:`;
+$('resL').innerHTML=B.won.map(n=>`<li>${esc(n)}</li>`).join('');
+const A=AGES[S.lvl];
+$('resG').innerHTML=grew?`<div class="grow"><b>¡${esc(S.name)} creció! Ahora tiene ${A.a} años.</b>Nuevo nivel: ${esc(A.t)}. ${esc(A.s)}</div>`:'';
+if(grew){tone(523,600,.2,'triangle',.1);tone(784,900,.3,'triangle',.1,.2)}
+$('resGo').textContent='Volver al mapa';$('resGo').onclick=map;show('scrRes')}
+
+// FINAL
+function end(){
+
+const conf=Array.from({length:24},(_,k)=>`<i class="conf" style="left:${(k*41)%100}%;background:${['#ff6b4a','#ffd23f','#5cc8ff','#2fbf71'][k%4]};animation-delay:${(k%8)*.35}s"></i>`).join('');
+$('endSky').innerHTML=conf+AGES.map((a,i)=>heroImg(i)).join('');
+$('endT').textContent=`¡${S.name} derrotó a la Gran Corrupción!`;
+$('endP').textContent=`Empezaste con problemas de la escuela y terminaste enfrentando los males más profundos. Con ${S.done.length} país${S.done.length===1?'':'es'} liberado${S.done.length===1?'':'s'} y ${S.pts} puntos, demostraste que la corrupción no se vence con un superpoder: se vence con propuestas reales, bien pensadas, y con decisiones honestas todos los días.`;
+$('pactT').textContent='Pacto de '+S.name+' contra la corrupción';
+$('pactL').innerHTML=S.pact.slice(-12).map(p=>`<li>${esc(p[0])}<span>${esc(p[1])}</span></li>`).join('');
+tone(523,523,.3,'triangle',.1);tone(659,659,.3,'triangle',.1,.18);tone(784,784,.5,'triangle',.1,.36);
+show('scrEnd')}
+$('goBoss').onclick=()=>fight('',[],true);
+$('endMap').onclick=map;
+$('reset').onclick=()=>{S={name:'',skin:1,shirt:0,hair:0,lvl:0,xp:0,done:[],pact:[],pts:0,boss:false};save();$('nm').value='';picks();show('scrStart')};
+
+function start(d){
+if(d&&d.name!==undefined)S={...S,...d};
+if(S.pact.length&&!Array.isArray(S.pact[0]))S.pact=[];
+if(S.lvl>MAXL)S.lvl=MAXL;
+$('nm').value=S.name;picks();stats();
+if(S.name)map()}
+async function boot(){
+try{if(YT)ytgame.game.firstFrameReady()}catch(e){}
+let d=null;
+try{const raw=YT?await ytgame.game.loadData():localStorage.getItem('hcc2');d=raw?JSON.parse(raw):null}catch(e){d=null;try{YT&&ytgame.health.logWarning('loadData failed')}catch(_){}}
+loaded=true;start(d);$('boot').remove();
+try{if(YT)ytgame.game.gameReady()}catch(e){}}
+boot();
+}
+</script>
+</body>
+</html>
