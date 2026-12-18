@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-W4WNMPBT"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('set', {allow_google_signals: false, allow_ad_personalization_signals: false});
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Héroes contra la corrupción</title>
@@ -250,6 +257,7 @@ input[type=text]{width:100%;font:inherit;font-size:17px;padding:10px 14px;border
 
 <p class="note" style="color:#cfe7e1;text-align:center;margin:18px 0 6px">Atajo: en la batalla, pulsa 1, 2 o 3 para lanzar tu ataque.</p>
 <p class="note" style="color:#cfe7e1;text-align:center;margin:0 0 6px">Juego educativo gratuito para jóvenes de 12 a 35 años · Creado por Jorge Elías Murillo Castillo · Personajes hechos con Google Flow</p>
+<p class="note" style="color:#cfe7e1;text-align:center;margin:0 0 6px">Privacidad: este sitio usa Google Analytics solo para contar partidas y saber desde qué países se juega. No pedimos ni guardamos datos personales; el nombre del héroe se queda en tu navegador.</p>
 </div>
 
 <script>
@@ -477,7 +485,8 @@ $('grid').onclick=e=>{const b=e.target.closest('.cty');if(b){ctx();scan(b.datase
 
 // ANALISIS
 let tm=[];
-function scan(c){
+const ga=(n,p)=>{try{window.gtag&&gtag('event',n,p)}catch(e){}};
+function scan(c){ga('analizar_pais',{pais:c,edad:AGES[S.lvl].a});
 tm.forEach(cancel);tm=[];
 const a=analyze(c,S.lvl),A=AGES[S.lvl];
 $('scanTitle').textContent='Analizando '+c+'…';$('fl').innerHTML='';$('goFight').classList.add('hide');
@@ -575,8 +584,8 @@ $('resP').textContent='La corrupción se alimenta de las malas decisiones. Relee
 $('resL').innerHTML='';$('resG').innerHTML='';
 $('resGo').textContent='Intentar de nuevo';$('resGo').onclick=()=>B.boss?fight('',[],true):fight(B.c,B.list,false);show('scrRes')}
 function win(){
-if(B.boss){S.boss=true;S.pts+=500;save();return end()}
-if(!S.done.includes(B.c))S.done.push(B.c);S.pts+=200;S.xp++;
+if(B.boss){ga('jefe_derrotado',{puntos:S.pts});S.boss=true;S.pts+=500;save();return end()}
+ga('pais_liberado',{pais:B.c,edad:AGES[S.lvl].a});if(!S.done.includes(B.c))S.done.push(B.c);S.pts+=200;S.xp++;
 let grew=false;if(S.xp>=2&&S.lvl<MAXL){S.lvl++;S.xp=0;grew=true}
 save();
 $('resBox').classList.remove('lose');$('resAv').innerHTML=myAv();
