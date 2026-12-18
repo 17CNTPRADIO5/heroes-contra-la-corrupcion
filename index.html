@@ -553,7 +553,7 @@ requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('#
 show('scrScan')}
 
 // BATALLA
-function fight(c,list,boss){
+function fight(c,list,boss){$('flee').classList.add('hide');
 B={c,list,boss,k:0,hp:100,max:boss?300:100,me:100,used:new Map(),won:[]};
 if(boss){B.hp=300;{const all=shuffle([...LV[3],...LV[4]]);B.list=[...all.filter(fresh),...all.filter(i=>!fresh(i))].slice(0,6)}}
 $('arena').classList.toggle('bossbg',boss);
@@ -633,9 +633,9 @@ $('flee').onclick=map;
 function lose(){
 $('resBox').classList.add('lose');$('resAv').innerHTML=myAv();
 $('resT').textContent='Te quedaste sin energía';
-$('resP').textContent='La corrupción se alimenta de las malas decisiones. Relee por qué funcionaba cada propuesta correcta y vuelve a intentarlo.';
+$('resP').textContent=B.boss?'La Gran Corrupción sigue en pie. Recupera tu energía y sigue luchando hasta vencerla.':`Recupera tu energía y sigue: para volver al mapa debes resolver las tres actividades de ${B.c}. Retomas en «${cur().n}» (${B.k+1} de ${B.list.length}).`;
 $('resL').innerHTML='';$('resG').innerHTML='';
-$('resGo').textContent='Intentar de nuevo';$('resGo').onclick=()=>B.boss?fight('',[],true):fight(B.c,B.list,false);show('scrRes')}
+$('resGo').textContent='Seguir luchando';$('resGo').onclick=()=>{B.me=100;if(!B.boss)B.used.set(cur(),[]);loadMon();show('scrFight')};show('scrRes')}
 function win(){
 if(B.boss){ga('jefe_derrotado',{puntos:S.pts});S.boss=true;S.pts+=500;save();return end()}
 ga('pais_liberado',{pais:B.c,edad:AGES[S.lvl].a});if(!S.done.includes(B.c))S.done.push(B.c);S.pts+=200;S.xp++;
