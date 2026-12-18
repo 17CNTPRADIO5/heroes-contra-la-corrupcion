@@ -532,7 +532,7 @@ function cur(){return B.list[B.k]}
 function loadMon(){
 const is=cur();
 if(B.boss){$('monName').textContent='La Gran Corrupción';$('monSvg').innerHTML=monImg('La Gran Corrupción',1)}
-else{B.hp=100;$('monName').textContent=is.n;$('monSvg').innerHTML=monImg(is.n)}
+else{B.hp=100;B.applied=[];$('monName').textContent=is.n;$('monSvg').innerHTML=monImg(is.n)}
 $('prog').innerHTML=B.boss?`<span class="now">Jefe final · ataque con ${esc(is.n)}</span>`:B.list.map((x,k)=>`<span class="${k===B.k?'now':k<B.k?'x':''}">${esc(x.n)}</span>`).join('')+`<span>${esc(B.c)}</span>`;
 bars();round()}
 function bars(){$('monHp').style.width=Math.max(0,B.hp/B.max*100)+'%';$('meHp').style.width=Math.max(0,B.me)+'%'}
@@ -547,11 +547,11 @@ let left=is.g.map((x,i)=>({txt:x[0],why:x[1],good:1,gi:i})).filter(x=>!used.incl
 if(!left.length){used=[];B.used.set(is,used);left=is.g.map((x,i)=>({txt:x[0],why:x[1],good:1,gi:i}))}
 const n=B.boss?1:Math.min(2,left.length);
 const opts=shuffle(left).slice(0,n).concat(shuffle(is.t).slice(0,3-n).map(x=>({txt:x[0],why:x[1],good:0})));
-render(B.boss?`La Gran Corrupción ataca con: ${is.n}`:`¿Cómo eliminas: ${is.n}?`,is.d+' Elige la propuesta que lanza tu ataque.',shuffle(opts))}
+render(B.boss?`La Gran Corrupción ataca con: ${is.n}`:`Medida ${Math.min(3,(B.used.get(is)||[]).length+1)} de 3 contra «${is.n}»: ¿qué propones?`,is.d+' Elige la propuesta que lanza tu ataque.',shuffle(opts))}
 function whyRound(o){
 B.stage='why';B.prop=o;
 const opts=shuffle([{txt:o.why.split(' Reto:')[0],good:1},...shuffle(FALLACIES).slice(0,2).map(t=>({txt:t,good:0}))]);
-render('Analiza: ¿por qué funciona esta propuesta?','“'+o.txt+'”. Si aciertas la razón, atacas otra vez.',opts)}
+render('Analiza: ¿por qué funciona esta propuesta?','“'+o.txt+'”. Si aciertas la razón, ganas energía extra.',opts)}
 $('opts').onclick=e=>{const b=e.target.closest('.opt');if(b)choose(+b.dataset.i)};
 addEventListener('keydown',e=>{if(!paused&&!$('scrFight').classList.contains('hide')&&/^[123]$/.test(e.key))choose(+e.key-1)});
 function anim(el,c){if(!el)return;el.classList.remove(c);void el.offsetWidth;el.classList.add(c)}
@@ -570,7 +570,7 @@ const nx=$('next');
 if(B.stage==='prop'){
 if(o.good){
 btns[i].classList.add('right');zap(false);
-B.hp-=B.boss?30:deep()?20:34;S.pts+=100;
+B.hp-=B.boss?50:34;S.pts+=100;(B.applied=B.applied||[]).push(o.txt);
 const u=B.used.get(cur())||[];u.push(o.gi);B.used.set(cur(),u);
 if(!S.pact.some(p=>p[0]===o.txt))S.pact.push([o.txt,o.why]);
 if(deep()){fbSet('g','¡Ataque certero!','Ahora demuestra que entiendes la propuesta.');later(bars,250);save();stats();
@@ -579,10 +579,10 @@ fbSet('g','¡Ataque certero! Por qué funciona:',o.why);
 }else{
 btns[i].classList.add('wrong');btns.forEach((b,k)=>B.opts[k].good&&b.classList.add('right'));
 anim($('monSvg').firstElementChild,'lunge');later(()=>{anim($('meSvg').firstElementChild,'hurt');hurtSnd()},200);
-B.hp=Math.min(B.max,B.hp+15);B.me-=25;S.pts=Math.max(0,S.pts-30);
-fbSet('b','¡Ay! Esa propuesta alimenta al monstruo.',o.why);
+B.me-=25;S.pts=Math.max(0,S.pts-30);
+fbSet('b','¡Ay! Esa propuesta no ataca la corrupción y te quita energía.',o.why+' Busca otra medida que sí funcione.');
 }}else{
-if(o.good){btns[i].classList.add('right');zap(true);B.hp-=B.boss?20:14;S.pts+=50;fbSet('g','¡Análisis correcto! Segundo ataque.',B.prop.why)}
+if(o.good){btns[i].classList.add('right');zap(true);S.pts+=50;B.me=Math.min(100,B.me+10);fbSet('g','¡Análisis correcto! Ganas 10 de energía.',B.prop.why)}
 else{btns[i].classList.add('wrong');btns.forEach((b,k)=>B.opts[k].good&&b.classList.add('right'));anim($('meSvg').firstElementChild,'hurt');hurtSnd();B.me-=10;fbSet('b','Esa razón no se sostiene. La razón real:',B.prop.why)}
 }
 resolve()}
@@ -592,10 +592,10 @@ const nx=$('next');nx.classList.remove('hide');
 if(B.me<=0){nx.textContent='Ver resultado';nx.onclick=lose}
 else if(B.hp<=0){
 later(()=>anim($('monSvg').firstElementChild,'pop'),500);
-B.won.push(cur().n);if(!B.boss){S.seen=S.seen||[];if(!S.seen.includes(cur().n))S.seen.push(cur().n)}
+B.won.push(cur().n);if(!B.boss){S.seen=S.seen||[];if(!S.seen.includes(cur().n))S.seen.push(cur().n);$('fb').insertAdjacentHTML('beforeend',`<br><b>Medidas que aplicaste contra «${esc(cur().n)}»:</b>`+(B.applied||[]).map(t=>'<br>• '+esc(t)).join(''))}
 if(B.boss||B.k===B.list.length-1){nx.textContent='¡Victoria!';nx.onclick=win}
 else{$('fb').insertAdjacentHTML('beforeend',`<br><b>¡Eliminaste ${esc(cur().n)}!</b>`);nx.textContent='Siguiente problema';nx.onclick=()=>{B.k++;loadMon()}}
-}else{nx.textContent='Siguiente ataque';nx.onclick=()=>{if(B.boss){B.k=(B.k+1)%B.list.length;loadMon()}else round()}}
+}else{nx.textContent=B.boss?'Siguiente ataque':`Siguiente medida contra «${cur().n}» (${Math.min(3,(B.used.get(cur())||[]).length+1)} de 3)`;nx.onclick=()=>{if(B.boss){B.k=(B.k+1)%B.list.length;loadMon()}else round()}}
 nx.focus({preventScroll:true})}
 $('flee').onclick=map;
 
