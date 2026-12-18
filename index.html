@@ -393,8 +393,21 @@ let B=null;
 const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
 const rng=seed=>()=>((seed=Math.imul(seed^seed>>>15,seed|1)+0x6D2B79F5>>>0)%10000)/10000;
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function analyze(c,l){const r=rng(hash(c+l)),pool=LV[l],idx=[...pool.keys()];for(let i=idx.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}return idx.slice(0,3).map(i=>({is:pool[i],lvl:50+l*8+Math.floor(r()*(40-l*6))}))}
-function level(c){if(S.done.includes(c))return 6;const a=analyze(c,S.lvl);return Math.round(a.reduce((s,x)=>s+x.lvl,0)/a.length)}
+const TOTAL=LV.reduce((s,l)=>s+l.length,0);
+function fresh(i){return !(S.seen||[]).includes(i.n)}
+function pickIssues(l,n){
+S.seen=S.seen||[];
+const free=ks=>shuffle(ks.flatMap(k=>LV[k]).filter(fresh));
+const lower=[...Array(l).keys()],higher=[...Array(MAXL-l).keys()].map(k=>k+l+1);
+let cur=free([l]),low=free(lower),out=[];
+const take=(arr,k)=>{while(k-->0&&arr.length){const x=arr.shift();if(!out.includes(x))out.push(x)}};
+if(l>0){take(cur,n-1);take(low,n-out.length)}
+take(cur,n-out.length);take(low,n-out.length);take(free(higher),n-out.length);
+if(out.length<n){S.seen=[];S.cycle=(S.cycle||0)+1;take(shuffle([...lower,l].flatMap(k=>LV[k]).filter(i=>!out.includes(i))),n-out.length)}
+return shuffle(out)}
+function pct(c,l){const r=rng(hash(c+l));return 50+l*8+Math.floor(r()*(40-l*6))}
+function analyze(c,l){const p=pct(c,l),r=rng(hash(c));return pickIssues(l,3).map(is=>({is,lvl:Math.max(30,Math.min(95,p-8+Math.floor(r()*16)))}))}
+function level(c){if(S.done.includes(c))return 6;return pct(c,S.lvl)}
 const deep=()=>B.boss||S.lvl>=2;
 
 const GUN={karate:'<path d="M200 118l14 6M202 142l14-6" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>',
@@ -496,13 +509,13 @@ lines.forEach((t,k)=>tm.push(later(()=>{const p=document.createElement('p');p.te
 tm.push(later(()=>{R.classList.add('done');$('scanTitle').textContent='Esto encontró el motor en '+c;
 $('fl').innerHTML=a.map(x=>`<div class="fr"><span>${esc(x.is.n)}</span><span class="meter"><i style="width:0;background:${x.is.c}" data-w="${x.lvl}"></i></span><span>${x.lvl}%</span></div>`).join('');
 requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('#fl i').forEach(i=>i.style.width=i.dataset.w+'%')));
-$('goFight').classList.remove('hide');$('goFight').onclick=()=>fight(c,a.map(x=>x.is),false)},lines.length*380+200));
+{const left=TOTAL-(S.seen||[]).length;$('scanSub').textContent=`Actividades nuevas por descubrir: ${left} de ${TOTAL}. Ninguna se repite, y se mezclan con retos de edades anteriores.`}$('goFight').classList.remove('hide');$('goFight').onclick=()=>fight(c,a.map(x=>x.is),false)},lines.length*380+200));
 show('scrScan')}
 
 // BATALLA
 function fight(c,list,boss){
 B={c,list,boss,k:0,hp:100,max:boss?300:100,me:100,used:new Map(),won:[]};
-if(boss){B.hp=300;B.list=shuffle([...LV[3],...LV[4]]).slice(0,6)}
+if(boss){B.hp=300;{const all=shuffle([...LV[3],...LV[4]]);B.list=[...all.filter(fresh),...all.filter(i=>!fresh(i))].slice(0,6)}}
 $('arena').classList.toggle('bossbg',boss);
 $('meName').textContent=`${S.name} · ${AGES[S.lvl].a} años · ${WEAP[AGES[S.lvl].w]}`;$('meSvg').innerHTML=myAv();
 loadMon();show('scrFight')}
@@ -570,7 +583,7 @@ const nx=$('next');nx.classList.remove('hide');
 if(B.me<=0){nx.textContent='Ver resultado';nx.onclick=lose}
 else if(B.hp<=0){
 later(()=>anim($('monSvg').firstElementChild,'pop'),500);
-B.won.push(cur().n);
+B.won.push(cur().n);if(!B.boss){S.seen=S.seen||[];if(!S.seen.includes(cur().n))S.seen.push(cur().n)}
 if(B.boss||B.k===B.list.length-1){nx.textContent='¡Victoria!';nx.onclick=win}
 else{$('fb').insertAdjacentHTML('beforeend',`<br><b>¡Eliminaste ${esc(cur().n)}!</b>`);nx.textContent='Siguiente problema';nx.onclick=()=>{B.k++;loadMon()}}
 }else{nx.textContent='Siguiente ataque';nx.onclick=()=>{if(B.boss){B.k=(B.k+1)%B.list.length;loadMon()}else round()}}
@@ -610,7 +623,7 @@ tone(523,523,.3,'triangle',.1);tone(659,659,.3,'triangle',.1,.18);tone(784,784,.
 show('scrEnd')}
 $('goBoss').onclick=()=>fight('',[],true);
 $('endMap').onclick=map;
-$('reset').onclick=()=>{S={name:'',skin:1,shirt:0,hair:0,lvl:0,xp:0,done:[],pact:[],pts:0,boss:false};save();$('nm').value='';picks();show('scrStart')};
+$('reset').onclick=()=>{S={name:'',skin:1,shirt:0,hair:0,lvl:0,xp:0,done:[],pact:[],pts:0,boss:false,seen:[]};save();$('nm').value='';picks();show('scrStart')};
 
 function start(d){
 if(d&&d.name!==undefined)S={...S,...d};
