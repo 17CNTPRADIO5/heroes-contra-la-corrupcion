@@ -60,7 +60,7 @@ body.paused #pz{display:grid}body.paused *{animation-play-state:paused!important
 .ag{background:transparent;color:var(--ink);border:2px solid var(--line);padding:6px 14px;font-weight:800}
 .ag[aria-pressed=true]{background:var(--coral);border-color:var(--coral);color:#fff}
 label,.lb{font-weight:800;display:block;margin-top:10px}
-input[type=text]{width:100%;font:inherit;font-size:17px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink);margin:6px 0 4px}
+input[type=text],input[type=number]{width:100%;font:inherit;font-size:17px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink);margin:6px 0 4px}
 .stage0{background:linear-gradient(#5cc8ff,#bfe9ff 70%,#7fd18b 70%);border-radius:20px;display:grid;place-items:center;padding:20px;min-height:320px}
 .stage0 img{height:min(300px,60vw);width:auto;filter:drop-shadow(0 8px 6px #0004)}
 @media(max-width:720px){.hero{grid-template-columns:1fr}.stage0{min-height:240px;order:-1}}
@@ -69,10 +69,12 @@ input[type=text]{width:100%;font:inherit;font-size:17px;padding:10px 14px;border
 <div class="hero">
 <div>
 <h1>Acaba con la corrupción en América Latina</h1>
-<p>Personajes creados con Google Flow. Tu héroe empieza con 12 años, enfrentando problemas de la escuela y la casa. Cada vez que libera dos países, <b>crece</b>: los problemas se vuelven más profundos y sus propuestas deben ser más analizadas. Su ataque también cambia: <b>golpe de karate</b> hasta los 14 años, <b>pistola láser</b> a los 17 y <b>ametralladora de rayos</b> desde los 21.</p>
+<p>Personajes creados con Google Flow. Tu héroe empieza con <b>tu edad</b>: el juego arranca en el nivel que te corresponde. Cada vez que libera dos países, <b>crece</b>: los problemas se vuelven más profundos y sus propuestas deben ser más analizadas. Su ataque también cambia: <b>golpe de karate</b> hasta los 15 años, <b>pistola láser</b> de 16 a 20 y <b>ametralladora de rayos</b> de 21 a 35.</p>
 <label for="nm">Nombre de tu héroe</label>
 <input type="text" id="nm" maxlength="18" placeholder="Escribe tu nombre" autocomplete="off">
-<span class="lb">Empezar con la edad de</span><div class="pick" id="pkAge"></div>
+<label for="edad">¿Cuántos años tienes? (de 12 a 35)</label>
+<input type="number" id="edad" min="12" max="35" step="1" inputmode="numeric" placeholder="Por ejemplo, 15">
+<p class="note" id="edadNota">El juego empieza en el nivel de tu edad y, desde ahí, te lleva a niveles superiores contra la corrupción.</p>
 <button class="btn" id="goStart">Comenzar la misión</button>
 </div>
 <div class="stage0" id="avPrev"></div>
@@ -460,7 +462,7 @@ ${boss?'<path d="M50 60l10-40 22 30 28-42 28 42 22-30 10 40z" fill="#ffd23f" str
 
 function save(){if(!loaded)return;if(svT)cancel(svT);svT=later(()=>{svT=null;const str=JSON.stringify(S);
 if(YT){ytgame.game.saveData(str).catch(()=>{try{ytgame.health.logWarning('saveData failed')}catch(e){}})}else{try{localStorage.setItem('hcc2',str)}catch(e){}}},500)}
-function stats(){$('sAge').textContent=AGES[S.lvl].a+' años';$('sPts').textContent=S.pts+' puntos';$('sLib').textContent=S.done.length+' de 20 países'}
+function stats(){$('sAge').textContent=shownAge()+' años';$('sPts').textContent=S.pts+' puntos';$('sLib').textContent=S.done.length+' de 20 países'}
 function show(id){for(const s of document.querySelectorAll('.screen'))s.classList.toggle('hide',s.id!==id);stats();scrollTo({top:0,behavior:'smooth'})}
 
 // SONIDOS
@@ -476,18 +478,25 @@ function hurtSnd(){tone(160,60,.35,'sawtooth',.12)}
 function beep(k){tone(700+k*40,500+k*40,.06,'sine',.05)}
 
 // INICIO
+const ageLvl=a=>a<14?0:a<16?1:a<21?2:a<30?3:4;
+const okAge=v=>v>=12&&v<=35;
+const shownAge=()=>Math.max(S.age||0,AGES[S.lvl].a);
 function picks(){
-$('pkAge').innerHTML=AGES.map((a,i)=>`<button class="ag" data-k="lvl" data-i="${i}" aria-pressed="${S.lvl===i}">${a.a} años</button>`).join('');
-$('avPrev').innerHTML=myAv()}
+const v=Math.round(+$('edad').value),ok=okAge(v),l=ok?ageLvl(v):S.lvl;
+$('avPrev').innerHTML=heroImg(l);if(ok)$('sAge').textContent=v+' años';
+$('edadNota').textContent=ok?`Con ${v} años empiezas en el nivel «${AGES[l].t}», con ${WEAP[AGES[l].w].toLowerCase()}. Desde ahí subirás a niveles superiores contra la corrupción.`:'El juego empieza en el nivel de tu edad y, desde ahí, te lleva a niveles superiores contra la corrupción.'}
+$('edad').addEventListener('input',picks);
 document.addEventListener('click',e=>{const b=e.target.closest('.sw,.ag');if(!b)return;const k=b.dataset.k;if(k==='lvl'&&S.lvl!==+b.dataset.i)S.xp=0;S[k]=+b.dataset.i;picks();stats();save()});
 $('nm').addEventListener('input',()=>{S.name=$('nm').value.trim();save()});
-$('goStart').onclick=()=>{S.name=$('nm').value.trim()||'Héroe';ctx();save();map()};
-$('goAvatar').onclick=()=>{$('nm').value=S.name;picks();show('scrStart')};
+$('goStart').onclick=()=>{const v=Math.round(+$('edad').value);if(!okAge(v)){$('edadNota').textContent='Escribe tu edad, entre 12 y 35 años, para empezar.';$('edad').focus();return}
+if(S.age!==v){S.age=v;S.lvl=ageLvl(v);S.xp=0}
+S.name=$('nm').value.trim()||'Héroe';ctx();save();map()};
+$('goAvatar').onclick=()=>{$('nm').value=S.name;$('edad').value=S.age||'';picks();show('scrStart')};
 
 // MAPA
 function map(){
 const A=AGES[S.lvl];
-$('mapTitle').textContent=`${S.name}, ${A.a} años: elige un país`;
+$('mapTitle').textContent=`${S.name}, ${shownAge()} años: elige un país`;
 $('mapSub').textContent=A.s+(S.lvl<MAXL?` Libera ${2-S.xp} país${2-S.xp>1?'es':''} más para crecer.`:'');
 $('ages').innerHTML=AGES.map((a,i)=>`<div class="${i===S.lvl?'now':i<S.lvl?'past':''}"><b>${a.a} años</b>${a.t}<br><small>${WEAP[a.w]}</small></div>`).join('');
 $('grid').innerHTML=COUNTRIES.map(c=>{const ok=S.done.includes(c),l=level(c);return `<button class="cty${ok?' ok':''}" data-c="${esc(c)}"><b>${esc(c)}</b><span class="meter"><i style="width:${l}%"></i></span><small>${ok?'Liberado (puedes repetir)':'Problemas: '+l+'%'}</small></button>`}).join('');
@@ -517,7 +526,7 @@ function fight(c,list,boss){
 B={c,list,boss,k:0,hp:100,max:boss?300:100,me:100,used:new Map(),won:[]};
 if(boss){B.hp=300;{const all=shuffle([...LV[3],...LV[4]]);B.list=[...all.filter(fresh),...all.filter(i=>!fresh(i))].slice(0,6)}}
 $('arena').classList.toggle('bossbg',boss);
-$('meName').textContent=`${S.name} · ${AGES[S.lvl].a} años · ${WEAP[AGES[S.lvl].w]}`;$('meSvg').innerHTML=myAv();
+$('meName').textContent=`${S.name} · ${shownAge()} años · ${WEAP[AGES[S.lvl].w]}`;$('meSvg').innerHTML=myAv();
 loadMon();show('scrFight')}
 function cur(){return B.list[B.k]}
 function loadMon(){
@@ -606,7 +615,7 @@ $('resT').textContent=`¡${B.c} está libre!`;
 $('resP').textContent=`${S.name} eliminó estos males con propuestas positivas:`;
 $('resL').innerHTML=B.won.map(n=>`<li>${esc(n)}</li>`).join('');
 const A=AGES[S.lvl];
-$('resG').innerHTML=grew?`<div class="grow"><b>¡${esc(S.name)} creció! Ahora tiene ${A.a} años.</b>Nuevo nivel: ${esc(A.t)}. ${esc(A.s)}</div>`:'';
+$('resG').innerHTML=grew?`<div class="grow"><b>¡${esc(S.name)} creció! Ahora tiene ${shownAge()} años.</b>Nuevo nivel: ${esc(A.t)}. ${esc(A.s)}</div>`:'';
 if(grew){tone(523,600,.2,'triangle',.1);tone(784,900,.3,'triangle',.1,.2)}
 $('resGo').textContent='Volver al mapa';$('resGo').onclick=map;show('scrRes')}
 
@@ -623,13 +632,13 @@ tone(523,523,.3,'triangle',.1);tone(659,659,.3,'triangle',.1,.18);tone(784,784,.
 show('scrEnd')}
 $('goBoss').onclick=()=>fight('',[],true);
 $('endMap').onclick=map;
-$('reset').onclick=()=>{S={name:'',skin:1,shirt:0,hair:0,lvl:0,xp:0,done:[],pact:[],pts:0,boss:false,seen:[]};save();$('nm').value='';picks();show('scrStart')};
+$('reset').onclick=()=>{S={name:'',skin:1,shirt:0,hair:0,lvl:0,xp:0,done:[],pact:[],pts:0,boss:false,seen:[]};save();$('nm').value='';$('edad').value='';picks();show('scrStart')};
 
 function start(d){
 if(d&&d.name!==undefined)S={...S,...d};
 if(S.pact.length&&!Array.isArray(S.pact[0]))S.pact=[];
 if(S.lvl>MAXL)S.lvl=MAXL;
-$('nm').value=S.name;picks();stats();
+$('nm').value=S.name;$('edad').value=S.age||'';picks();stats();
 if(S.name)map()}
 async function boot(){
 try{if(YT)ytgame.game.firstFrameReady()}catch(e){}
