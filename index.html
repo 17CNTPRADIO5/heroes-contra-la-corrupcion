@@ -383,6 +383,37 @@ t:[['Confiar en la palabra del funcionario','La confianza no sustituye las regla
 g:[['Carrera pública profesional, protegida de presiones políticas','Funcionarios estables y capacitados aplican la ley igual para todos. Reto: evaluar su desempeño para que la estabilidad no se vuelva comodidad.'],['Separación real de poderes y órganos de control autónomos','Cuando cada poder vigila al otro, nadie queda por encima de la ley. Reto: proteger esa autonomía con reglas difíciles de cambiar.'],['Trámites y decisiones digitales que dejan registro','Lo que queda registrado se puede revisar y corregir. Reto: que toda la población tenga acceso a internet.']],
 t:[['Cambiar las reglas cada vez que cambia el gobierno','Las instituciones se debilitan cuando dependen de quien manda.'],['Saltarse los controles para resolver más rápido','Lo rápido sin control termina saliendo caro.']]}
 ]];
+const EXTRA={
+'Copiar en el examen':['Exámenes con preguntas para razonar, no solo para memorizar','Códigos de honor escolares firmados por los estudiantes','Tutorías entre compañeros antes de las pruebas'],
+'Irresponsabilidad':['Un calendario familiar con las tareas de cada quien en casa','Roles rotativos en el aula: materiales, limpieza, turnos','Revisar cada semana con un adulto lo que se cumplió y lo que faltó'],
+'Mentiras':['Acuerdos de clase donde decir la verdad no se castiga con burlas','Practicar cómo pedir disculpas y reparar el daño','Preguntar a la persona antes de repetir un rumor'],
+'Colarse en la fila':['Turnos con números o listas a la vista de todos','Filas bien señalizadas en la escuela y la cafetería','Respetar la prioridad de personas mayores, embarazadas o con discapacidad'],
+'Descuido de lo público':['Adoptar un espacio de la escuela y cuidarlo como grupo','Un buzón para reportar daños en baños, pupitres o luces','Murales y campañas de los estudiantes sobre el cuidado de lo común'],
+'Favoritismo':['Reglas claras y escritas para escoger representantes','Votaciones secretas en el aula','Rotar a los capitanes y responsables de cada actividad'],
+'Irrespeto a las normas':['Brigadas escolares de reciclaje','Patrullas escolares que ayudan a cruzar la calle','Medir y comparar cada mes el consumo de agua y luz de la escuela'],
+'La “mordida”':['Cámaras corporales en los agentes de tránsito','Pagar multas y trámites solo por medios digitales o bancarios','Rotar a los funcionarios de ventanilla para evitar redes de favores'],
+'Apatía y conformismo':['Consejos juveniles municipales con voz en las decisiones','Proyectos escolares de servicio a la comunidad','Conocer casos reales de comunidades que lograron cambios'],
+'Desinformación':['Usar sitios de verificación de datos antes de compartir','Clases de alfabetización mediática en la escuela','Reportar en las redes las publicaciones falsas'],
+'Compras sin factura':['Facturación electrónica obligatoria para los comercios','Sorteos o devoluciones para quien pide factura','Trámites simples para que los pequeños negocios se formalicen'],
+'Obras abandonadas':['Un cartel en cada obra con costo, empresa responsable y fecha de entrega','Portales con mapas y fotos del avance de las obras públicas','Cabildos abiertos para rendir cuentas sobre las obras del barrio'],
+'Poca participación':['Presupuesto participativo juvenil en la escuela o el municipio','Reuniones en horarios y lugares accesibles para todos','Consultas en línea sobre los proyectos del barrio'],
+'Compra de votos':['Observadores electorales ciudadanos en las mesas de votación','Líneas de denuncia de delitos electorales del tribunal electoral','Campañas que recuerdan que el voto es secreto y libre'],
+'Clientelismo':['Entregar las ayudas por transferencia directa, sin intermediarios políticos','Un padrón único de beneficiarios, auditado','Prohibir que se entreguen bienes con propaganda de partidos'],
+'Nepotismo':['Que los funcionarios declaren sus parentescos al ser nombrados','Comités de selección independientes para los cargos públicos','Sanciones para quien contrate a sus familiares'],
+'Paternalismo':['Programas de primer empleo y pasantías para jóvenes','Microcréditos y capacitación para emprender','Evaluar los programas sociales y mantener los que funcionan'],
+'Populismo':['Oficinas independientes que calculan el costo de las promesas de campaña','Planes de gobierno registrados y públicos antes de votar','Medios que verifican en vivo lo que dicen los candidatos'],
+'Falta de transparencia':['Publicar las agendas y reuniones de los funcionarios','Un registro público de quienes buscan influir en las decisiones (lobby)','Órganos independientes que obligan a entregar la información pedida'],
+'Abuso de poder':['Recursos legales rápidos para proteger los derechos de las personas','Inspecciones sorpresa de los órganos de control','Protección a quienes denuncian abusos dentro de las instituciones'],
+'Despilfarro':['Compras públicas consolidadas para conseguir mejores precios','Auditorías que miden si el gasto logró resultados','Publicar el gasto en viajes, vehículos y viáticos de los funcionarios'],
+'Falta de planificación':['Financiar solo obras que tengan estudios completos','Metas nacionales con indicadores que se revisan cada año','Consejos de planificación con participación ciudadana'],
+'Sin rendir cuentas':['Tableros públicos con el avance de las metas de gobierno','Comparecencias periódicas de los funcionarios ante el congreso o el concejo','Seguimiento ciudadano de las promesas de campaña'],
+'Fuga de talentos':['Reconocer títulos y experiencia de quienes regresan al país','Más inversión en ciencia y universidades, con becas por mérito','Redes que conectan a los profesionales en el exterior con proyectos del país'],
+'Sobrecostos en obras':['Listas públicas de empresas sancionadas que no pueden contratar con el Estado','Pactos de integridad firmados por las empresas que licitan','Análisis de datos para detectar acuerdos ocultos entre proveedores'],
+'Impunidad':['Fiscalías especializadas en corrupción, con presupuesto propio','Acuerdos de colaboración con implicados para desarmar redes de corrupción','Plazos de prescripción largos para los delitos de corrupción grave'],
+'Lavado de dinero':['Unidades de inteligencia financiera con autonomía','Intercambio automático de información bancaria entre países','Límites al uso de grandes cantidades de dinero en efectivo'],
+'Campañas compradas':['Una cuenta bancaria única para todos los ingresos y gastos de campaña','Topes al gasto total de cada campaña','Financiamiento público con reglas claras y auditables'],
+'Conflicto de intereses':['Registros públicos de regalos y viajes que reciben los funcionarios','Prohibir que los funcionarios administren empresas privadas mientras ejercen','Oficinas de ética que asesoran y sancionan'],
+'Instituciones débiles':['Concursos públicos y transparentes para elegir magistrados','Presupuesto asegurado por ley para los órganos de control','Educación cívica para que la ciudadanía defienda sus instituciones']};
 const FALLACIES=['Porque así la gente tendrá miedo de opinar.','Porque castiga a todos por igual, culpables o inocentes.','Porque el problema desaparece con solo anunciarlo.','Porque así una sola persona controla todo sin que nadie la revise.','Porque es más rápido que seguir las reglas.','Porque así nadie más tiene que participar.','Porque lo importante es que parezca que se hace algo.','Porque los problemas se arreglan solos con el tiempo.'];
 const SKINS=['#f6d2b3','#e3a87e','#c68642','#8d5524','#5b3a1e'];
 const SHIRTS=['#ff6b4a','#5cc8ff','#ffd23f','#2fbf71','#9b59b6','#ffffff'];
@@ -592,9 +623,9 @@ const nx=$('next');nx.classList.remove('hide');
 if(B.me<=0){nx.textContent='Ver resultado';nx.onclick=lose}
 else if(B.hp<=0){
 later(()=>anim($('monSvg').firstElementChild,'pop'),500);
-B.won.push(cur().n);if(!B.boss){S.seen=S.seen||[];if(!S.seen.includes(cur().n))S.seen.push(cur().n);$('fb').insertAdjacentHTML('beforeend',`<br><b>Medidas que aplicaste contra «${esc(cur().n)}»:</b>`+(B.applied||[]).map(t=>'<br>• '+esc(t)).join(''))}
+B.won.push(cur().n);if(!B.boss){S.seen=S.seen||[];if(!S.seen.includes(cur().n))S.seen.push(cur().n);$('fb').insertAdjacentHTML('beforeend',`<b style="margin-top:10px">Medidas que aplicaste contra «${esc(cur().n)}»:</b>`+(B.applied||[]).map(t=>'<br>• '+esc(t)).join(''));const xs=EXTRA[cur().n]||[];if(xs.length)$('fb').insertAdjacentHTML('beforeend',`<b style="margin-top:12px">Para aprender más, otras medidas reales contra «${esc(cur().n)}»:</b>`+xs.map(t=>'<br>➜ '+esc(t)).join(''))}
 if(B.boss||B.k===B.list.length-1){nx.textContent='¡Victoria!';nx.onclick=win}
-else{$('fb').insertAdjacentHTML('beforeend',`<br><b>¡Eliminaste ${esc(cur().n)}!</b>`);nx.textContent='Siguiente problema';nx.onclick=()=>{B.k++;loadMon()}}
+else{$('fb').insertAdjacentHTML('beforeend',`<b style="margin-top:12px">¡Eliminaste ${esc(cur().n)}!</b>`);nx.textContent='Siguiente problema';nx.onclick=()=>{B.k++;loadMon()}}
 }else{nx.textContent=B.boss?'Siguiente ataque':`Siguiente medida contra «${cur().n}» (${Math.min(3,(B.used.get(cur())||[]).length+1)} de 3)`;nx.onclick=()=>{if(B.boss){B.k=(B.k+1)%B.list.length;loadMon()}else round()}}
 nx.focus({preventScroll:true})}
 $('flee').onclick=map;
